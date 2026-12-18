@@ -9,9 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Fronte Stellare">
 <meta name="theme-color" content="#070b1a">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" href="icon-180.png">
-<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-512.png"><link rel="manifest" href="manifest.json">
 <meta name="claude:search" content="Fronte Stellare è uno strategico in tempo reale per telefono in orizzontale: scegli un pianeta alieno, estrai acqua e petrolio, produci energia con pannelli solari e costruisci caserme, fabbriche di carri armati, aeroporti e cantieri navali. Comandi soldati, jeep, tank, artiglieria, caccia, bombardieri, mongolfiere, navi e sottomarini, difendi la base con torri e mura e conquisti le basi dei bot avversari. Gioco RTS di strategia e conquista con grafica fumetto futuristica.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
@@ -49,7 +47,7 @@ h1,h2,h3{margin:0;line-height:1.05}
 #hud.on{display:block}
 #hud button,#hud canvas,#bar{pointer-events:auto}
 #res{position:absolute;left:calc(env(safe-area-inset-left) + 8px);top:calc(env(safe-area-inset-top) + 8px);display:flex;gap:6px;flex-wrap:wrap}
-.rp{display:flex;align-items:center;gap:6px;background:var(--panel);border-radius:10px;padding:4px 10px;box-shadow:inset 0 0 0 1px var(--line)}
+.rp#wv b{color:#ff8a3d;font-size:15px}.rp{display:flex;align-items:center;gap:6px;background:var(--panel);border-radius:10px;padding:4px 10px;box-shadow:inset 0 0 0 1px var(--line)}
 .rp i{width:12px;height:12px;border-radius:50%}
 .rp b{font-size:16px;min-width:3ch}.rp small{font-size:11px;color:#9fb0e0}
 i.e{background:var(--e)}i.a{background:var(--a)}i.o{background:var(--o)}
@@ -112,7 +110,8 @@ i.e{background:var(--e)}i.a{background:var(--a)}i.o{background:var(--o)}
   <h2>Scegli il pianeta</h2>
   <div id="planets"></div>
   <div id="opts">
-    <h3>Avversari</h3><div class="row" id="oBots"></div>
+    <h3>Modalità</h3><div class="row" id="oMode"></div>
+    <h3 id="hBots">Avversari</h3><div class="row" id="oBots"></div>
     <h3>Difficoltà</h3><div class="row" id="oDiff"></div>
     <h3>Nebbia di guerra</h3><div class="row" id="oFog"></div>
     <div class="row"><button id="bGo" class="big">Atterra!</button><button id="bBack" class="big alt">Indietro</button></div>
@@ -124,6 +123,7 @@ i.e{background:var(--e)}i.a{background:var(--a)}i.o{background:var(--o)}
     <div class="rp"><i class="e"></i><b id="rE">0</b><small id="iE"></small></div>
     <div class="rp"><i class="a"></i><b id="rA">0</b><small id="iA"></small></div>
     <div class="rp"><i class="o"></i><b id="rO">0</b><small id="iO"></small></div>
+    <div class="rp" id="wv" style="display:none"><b id="wvN"></b><small id="wvT"></small></div>
   </div>
   <div id="grp">
     <button data-g="all">Tutti</button><button data-g="g">Terra</button><button data-g="a">Aria</button><button data-g="n">Mare</button><button data-g="box" id="boxB">Area</button>
@@ -199,7 +199,9 @@ const U={
 const PSPD={bullet:650,shell:430,arc:260,missile:330,bomb:150,torp:210};
 const DIFF=[{n:'Facile',m:.75,first:900,thr:1100,inc:450},{n:'Normale',m:1,first:600,thr:900,inc:380},{n:'Difficile',m:1.3,first:360,thr:700,inc:320}];
 
-let cfg={pl:0,bots:1,diff:1,fog:1};
+let cfg={pl:0,bots:1,diff:1,fog:1,mode:0};let SV=null;
+const nb=()=>cfg.mode===1?4:cfg.bots+1;
+const modeTxt=()=>`${PLANETS[cfg.pl].n} · ${cfg.mode===1?'Sopravvivenza':cfg.bots+' bot'} · ${DIFF[cfg.diff].n}`;
 let seed=1,ter,occ,spots,terrCv,miniCv,units=[],blds=[],proj=[],fx=[],beams=[],P=[],nid=1,time=0,paused=true,over=false;
 let VIS=null,EXP=null,FOWV=null,fowT=0;const FOWD=new Uint8Array(NN*4).fill(255),FOWU={value:null};
 let DEC=[],cam={x:0,z:0,d:18},DPR=1,VW=0,VH=0,TT=0,sel=[],selB=null,mode={k:null},barKey='',lastAlert=-99,pings=[],ICON={},scr='title';
@@ -213,7 +215,7 @@ function noise(r,sc){const gw=Math.ceil(MW/sc)+3,gh=Math.ceil(MH/sc)+3,g=Float32
 function basePos(n){return[{x:9,y:MH-10},{x:MW-10,y:9},{x:MW-10,y:MH-10},{x:9,y:9}].slice(0,n)}
 const edgeD=(x,y)=>Math.min(x,y,MW-1-x,MH-1-y);
 function genMap(){
- const r=rng(seed),PL=PLANETS[cfg.pl],n1=noise(r,11),n2=noise(r,5),n3=noise(r,2.5),bs=basePos(cfg.bots+1);
+ const r=rng(seed),PL=PLANETS[cfg.pl],n1=noise(r,11),n2=noise(r,5),n3=noise(r,2.5),bs=basePos(nb());
  ter=new Uint8Array(NN);occ=new Int32Array(NN);
  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){let v=n1(x,y)*.6+n2(x,y)*.28+n3(x,y)*.12;const e=edgeD(x,y);if(e<3)v=0;else if(e<6)v-=(6-e)*.06;for(const b of bs){const d=hyp(x-b.x,y-b.y);if(d<7)v=Math.max(v,.95-d*.04)}ter[y*MW+x]=v>PL.thr?1:0}
  const cx=MW/2,cy=MH/2;
@@ -238,7 +240,7 @@ function renderTerrain(r){
  for(let k=0;k<420;k++){const x=r()*WW,y=r()*WH;g.globalAlpha=.45;g.fillStyle=PL.land[k%2?1:2];g.beginPath();g.ellipse(x,y,20+r()*60,12+r()*36,r()*3,0,7);g.fill()}
  g.globalAlpha=.18;for(let k=0;k<5000;k++){g.fillStyle=k%2?'#000':'#fff';g.fillRect(r()*WW,r()*WH,2,2)}g.globalAlpha=1;g.restore();
  g.strokeStyle='rgba(255,255,255,.22)';g.lineWidth=2;g.lineCap='round';for(let k=0;k<500;k++){const x=r()*WW,y=r()*WH,i=((y/T)|0)*MW+((x/T)|0);if(!ter[i]){g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+6,y-3,x+12,y);g.stroke()}}
- const bs=basePos(cfg.bots+1);
+ const bs=basePos(nb());
  DEC=[];for(let k=0;k<560;k++){const tx=(r()*MW)|0,ty=(r()*MH)|0,i=ty*MW+tx;if(!ter[i]||bs.some(b=>hyp(b.x-tx,b.y-ty)<5)||spots.some(s=>hyp(s.x-tx,s.y-ty)<1.5))continue;DEC.push({k:PL.dec,x:tx*T+T*.2+r()*T*.6,y:ty*T+T*.2+r()*T*.6,s:.7+r()*.6,r:r()})}
  terrCv=c;miniCv=document.createElement('canvas');miniCv.width=170*2;miniCv.height=104*2;miniCv.getContext('2d').drawImage(c,0,0,miniCv.width,miniCv.height);
 }
@@ -375,7 +377,7 @@ function impact(p){
  if(p.sp){boom(p.tx,p.ty,p.sp*.9);for(const e of units)if(e.o!==p.o&&!e.dead&&canHit(null,p.hit,p.ad,e)&&hyp(e.x-p.tx,e.y-p.ty)<p.sp+U[e.t].r)dmgE(e,p.dmg*(e===p.tg?1:.6),p.o);for(const e of blds)if(e.o!==p.o&&!e.dead&&p.hit.includes('b')&&edist(p.tx,p.ty,e)<p.sp*.6)dmgE(e,p.dmg*(e===p.tg?1:.6),p.o);return}
  boom(p.tx,p.ty,p.k==='bullet'?4:p.k==='bomb'?26:12);
  if(p.tg&&!p.tg.dead&&edist(p.tx,p.ty,p.tg)<erad(p.tg)+18)dmgE(p.tg,p.dmg,p.o)}
-function update(dt){{const F=DIFF[cfg.diff].first,a=time,b=time+dt;for(const m of [F-60,F-180]){if(a<m&&b>=m)msg('I nemici attaccheranno tra '+Math.round((F-m)/60)+' minut'+(F-m>60?'i':'o')+'!')}}time+=dt;TT+=dt;
+function update(dt){if(cfg.mode!==1){const F=DIFF[cfg.diff].first,a=time,b=time+dt;for(const m of [F-60,F-180]){if(a<m&&b>=m)msg('I nemici attaccheranno tra '+Math.round((F-m)/60)+' minut'+(F-m>60?'i':'o')+'!')}}time+=dt;TT+=dt;
  for(const b of blds)if(!b.dead)stepBld(b,dt);
  for(const u of units)if(!u.dead)stepUnit(u,dt);
  separate();stepProj(dt);
@@ -385,10 +387,26 @@ function update(dt){{const F=DIFF[cfg.diff].first,a=time,b=time+dt;for(const m o
  for(let i=fx.length-1;i>=0;i--){fx[i].t+=dt;if(fx[i].t>fx[i].L)fx.splice(i,1)}
  for(let i=beams.length-1;i>=0;i--){beams[i].t-=dt;if(beams[i].t<=0)beams.splice(i,1)}
  for(let i=pings.length-1;i>=0;i--){pings[i].t-=dt;if(pings[i].t<=0)pings.splice(i,1)}
+ if(cfg.mode===1&&SV&&!over)survTick(dt);
  for(const p of P)if(p.ai&&p.alive){p.ai.t-=dt;if(p.ai.t<=0){p.ai.t=cfg.diff===2?.7:1;aiThink(p)}}
  sel=sel.filter(u=>!u.dead)}
 
 /* ================= AI ================= */
+const POOL=[[1,'sold'],[1,'raz'],[1,'jeep'],[3,'tank'],[4,'art'],[4,'cac'],[6,'mon'],[7,'bom']];
+function survTick(dt){
+ if(!SV.warned&&SV.next-time<=30){SV.warned=1;msg('Ondata '+(SV.wave+1)+' tra 30 secondi!')}
+ if(time>=SV.next)spawnWave();
+ SV.rt-=dt;if(SV.rt<=0){SV.rt=12;const tg=blds.filter(b=>b.o===0&&!b.dead);if(tg.length)for(const u of units)if(u.o===1&&!u.dead&&u.order.k==='idle'&&!u.tgt){const c=bc(tg[(R()*tg.length)|0]);u.order={k:'amove',x:c.x+(R()-.5)*60,y:c.y+(R()-.5)*60};if(!setDest(u,u.order.x,u.order.y))u.order={k:'idle'}}}}
+function spawnWave(){SV.wave++;SV.warned=0;SV.next=time+SV.gap;const n=SV.wave,budget=(260+n*170+n*n*14)*[.7,1,1.35][cfg.diff];
+ const pool=POOL.filter(q=>n>=q[0]).map(q=>q[1]),pts=basePos(4).slice(1),i0=(R()*3)|0,dirs=n>=5?[pts[i0],pts[(i0+1)%3]]:[pts[i0]];
+ const hq=blds.find(b=>b.o===0&&b.t==='hq'),tg=hq?bc(hq):{x:WW/2,y:WH/2};let b=budget,k=0;
+ if(n>1&&n%3===1)for(const q of['arm','cor','avi'])P[1].up[q]=Math.min(3,(P[1].up[q]||0)+1);
+ while(b>0&&k<70&&ucount(1)<130){const t=pool[(R()*pool.length)|0];b-=U[t].c.e;k++;const sp=dirs[k%dirs.length];let x,y;
+  if(U[t].d==='a'){x=(sp.x+(R()-.5)*6)*T;y=(sp.y+(R()-.5)*6)*T}else{const q=nearPass(sp.x+((R()*7)|0)-3,sp.y+((R()*7)|0)-3,'g',6);if(!q)continue;x=q.x*T+T/2;y=q.y*T+T/2}
+  const u=addU(t,1,x,y);u.order={k:'amove',x:tg.x+(R()-.5)*140,y:tg.y+(R()-.5)*140};if(!setDest(u,u.order.x,u.order.y))u.order={k:'idle'}}
+ for(const d of dirs)pings.push({x:d.x*T,y:d.y*T,t:3});
+ if(n>1){const bo=80+n*25;P[0].res.e+=bo;P[0].res.a+=bo*.4;P[0].res.o+=bo*.4;msg('Ondata '+n+' in arrivo! Bonus: +'+Math.round(bo)+' energia')}else msg('Ondata 1 in arrivo!');snd('order')}
+function survTxt(){const w=Math.max(0,SV.wave-1);let best=0;try{const k='fronteStellare.best.'+cfg.diff;best=+(localStorage.getItem(k)||0);if(w>best){localStorage.setItem(k,w)}}catch(e){}return `Hai resistito a ${w} ondat${w===1?'a':'e'}. `+(w>best?'Nuovo record!':`Record: ${best}`)}
 function aiThink(p){
  const ai=p.ai,o=p.o,mine=blds.filter(b=>b.o===o&&!b.dead),hq=mine.find(b=>b.t==='hq');if(!hq)return;const hc=bc(hq);
  const cnt=k=>mine.filter(b=>b.t===k).length,busy=mine.filter(b=>b.built<1).length>=(cfg.diff?2:1),fs=k=>time-(ai.fail[k]||-99)>40;
@@ -662,7 +680,7 @@ function drawMini(){const m=$('mini'),w=m.clientWidth,h=m.clientHeight;if(m.widt
  if(cfg.fog&&VIS){if(!fowCv){fowCv=document.createElement('canvas');fowCv.width=MW;fowCv.height=MH}const fg=fowCv.getContext('2d'),id=fg.createImageData(MW,MH);for(let i=0;i<NN;i++){id.data[i*4+3]=VIS[i]?0:EXP[i]?120:215}fg.putImageData(id,0,0);g.imageSmoothingEnabled=true;g.drawImage(fowCv,0,0,w,h)}
  for(const b of blds){if(!showE(b))continue;g.fillStyle=COL[b.o];g.fillRect(b.x*T*sx,b.y*T*sy,Math.max(3,b.s*T*sx),Math.max(3,b.s*T*sy))}
  for(const u of units){if(!showE(u))continue;g.fillStyle=COL[u.o];g.fillRect(u.x*sx-1,u.y*sy-1,2.5,2.5)}
- for(const p of pings){g.strokeStyle='#ff4a3a';g.lineWidth=2;g.beginPath();g.arc(p.x*sx,p.y*sy,4+(3-p.t)*3%8,0,7);g.stroke()}
+ for(const p of pings){g.strokeStyle='#ff4a3a';g.lineWidth=2;g.beginPath();g.arc(p.x*sx,p.y*sy,Math.max(1,4+(3-p.t)*3%8),0,7);g.stroke()}
  const c=[[0,0],[VW,0],[VW,VH],[0,VH]].map(([a,b])=>groundRaw(a,b,0));if(c.every(Boolean)){g.strokeStyle='#fff';g.lineWidth=1.2;g.beginPath();c.forEach((p,i)=>g[i?'lineTo':'moveTo'](p.x*T*sx,p.z*T*sy));g.closePath();g.stroke()}}
 
 /* ================= HUD ================= */
@@ -670,7 +688,7 @@ function msg(t,good){const d=document.createElement('div');d.textContent=t;if(go
 function rates(){const r={e:0,a:0,o:0};for(const b of blds)if(b.o===0&&b.built>=1&&B[b.t].inc)for(const k in B[b.t].inc)r[k]+=B[b.t].inc[k]*(1+.2*up(0,'est'));return r}
 let rtT=0;
 function hud(dt){const p=P[0];$('rE').textContent=Math.floor(p.res.e);$('rA').textContent=Math.floor(p.res.a);$('rO').textContent=Math.floor(p.res.o);
- rtT-=dt;if(rtT<=0){rtT=1;sqUI();const r=rates();$('iE').textContent='+'+Math.round(r.e*60)+'/min';$('iA').textContent='+'+Math.round(r.a*60)+'/min';$('iO').textContent='+'+Math.round(r.o*60)+'/min'}
+ rtT-=dt;if(rtT<=0){rtT=1;sqUI();$('wv').style.display=cfg.mode===1&&SV?'':'none';if(cfg.mode===1&&SV){const r=Math.max(0,Math.ceil(SV.next-time)),en=units.reduce((a,u)=>a+(u.o===1),0);$('wvN').textContent='Ondata '+SV.wave;$('wvT').textContent=Math.floor(r/60)+':'+String(r%60).padStart(2,'0');$('wv').title=en+' nemici'}const r=rates();$('iE').textContent='+'+Math.round(r.e*60)+'/min';$('iA').textContent='+'+Math.round(r.a*60)+'/min';$('iO').textContent='+'+Math.round(r.o*60)+'/min'}
  renderBar()}
 function renderBar(){const p=P[0];let key,html='';
  if(mode.k==='place'){key='pl'+mode.t;html=`<div class="info"><b>${B[mode.t].n}</b>Tocca la mappa dentro la tua zona (cerchi azzurri)${B[mode.t].spot?(B[mode.t].spot==='a'?'<br>sopra una sorgente blu':'<br>sopra un giacimento nero'):''}${B[mode.t].coast?'<br>vicino al mare':''}</div><button class="cmd" data-c="cancel">Annulla</button>`}
@@ -784,13 +802,15 @@ function renderSetup(){$('planets').innerHTML=PLANETS.map((p,i)=>`<button class=
  $('planets').querySelectorAll('canvas').forEach((c,i)=>{const[g,w,h]=fit(c);drawPlanet(g,w/2,h/2,w*.44,PLANETS[i],i,11+i)});
  $('oBots').innerHTML=[1,2,3].map(n=>`<button class="chip ${cfg.bots===n?'on':''}" data-b="${n}">${n} bot</button>`).join('');
  $('oDiff').innerHTML=DIFF.map((d,i)=>`<button class="chip ${cfg.diff===i?'on':''}" data-d="${i}">${d.n}</button>`).join('');
+ $('oMode').innerHTML=['Conquista','Sopravvivenza'].map((n,i)=>`<button class="chip ${cfg.mode===i?'on':''}" data-m="${i}">${n}</button>`).join('');$('hBots').style.display=$('oBots').style.display=cfg.mode===1?'none':'';
  $('oFog').innerHTML=['No','Sì'].map((n,i)=>`<button class="chip ${cfg.fog===i?'on':''}" data-f="${i}">${n}</button>`).join('')}
-$('setup').addEventListener('click',e=>{const p=e.target.closest('[data-p]'),b=e.target.closest('[data-b]'),d=e.target.closest('[data-d]'),f=e.target.closest('[data-f]');if(p)cfg.pl=+p.dataset.p;if(b)cfg.bots=+b.dataset.b;if(d)cfg.diff=+d.dataset.d;if(f)cfg.fog=+f.dataset.f;if(p||b||d||f){snd('click');renderSetup()}});
+$('setup').addEventListener('click',e=>{const p=e.target.closest('[data-p]'),b=e.target.closest('[data-b]'),d=e.target.closest('[data-d]'),f=e.target.closest('[data-f]'),mo=e.target.closest('[data-m]');if(mo)cfg.mode=+mo.dataset.m;if(p)cfg.pl=+p.dataset.p;if(b)cfg.bots=+b.dataset.b;if(d)cfg.diff=+d.dataset.d;if(f)cfg.fog=+f.dataset.f;if(p||b||d||f||mo){snd('click');renderSetup()}});
 function show(n){scr=n;if(n==='title'){const sv=loadSave(),bc_=$('bCont');bc_.style.display=sv?'':'none';$('bPlay').classList.toggle('alt',!!sv);$('bPlay').textContent=sv?'Nuova partita':'Gioca';if(sv)bc_.textContent='Continua · '+PLANETS[sv.cfg.pl].n+' · '+Math.floor(sv.time/60)+' min'}for(const id of['title','setup'])$(id).classList.toggle('on',id===n);$('hud').classList.toggle('on',n==='game');document.body.classList.toggle('ingame',n==='game');if(n==='title')requestAnimationFrame(titleLoop);if(n==='setup')renderSetup()}
 function modal(t,p,html,btns){paused=true;$('mT').textContent=t;$('mP').textContent=p;$('mB').innerHTML=html||'';$('mA').innerHTML='';btns.forEach(b=>{const e=document.createElement('button');e.className='big'+(b.alt?' alt':'');e.textContent=b.t;e.onclick=()=>{if(!b.keep){$('modal').classList.remove('on');paused=false}b.f&&b.f()};$('mA').appendChild(e)});$('modal').classList.add('on')}
 function help(){modal('Come si gioca','',`<div class="tips">
 <div><b>Muovi la mappa</b>Trascina con un dito. Avvicina o allontana con due dita. Tocca la minimappa per saltare.</div>
 <div><b>Costruisci</b>Scegli un edificio in basso, tocca la mappa dentro la tua zona e tocca di nuovo per confermare.</div>
+<div><b>Sopravvivenza</b>Niente basi nemiche: arrivano ondate sempre più forti da più direzioni. Ogni ondata ti dà un bonus di risorse. Resisti il più a lungo possibile!</div>
 <div><b>Tregua</b>All'inizio i nemici costruiscono e non attaccano: 15 minuti in Facile, 10 in Normale, 6 in Difficile. Ti avviso quando mancano 3 minuti e 1 minuto.</div>
 <div><b>Nebbia di guerra</b>Vedi solo vicino alle tue unità e ai tuoi edifici. Manda qualcuno in esplorazione: le mongolfiere vedono lontanissimo.</div>
 <div><b>Laboratorio</b>Ricerca potenziamenti per armi, corazze, aerei, motori, difese, estrazione e radar. Ognuno ha 3 livelli.</div>
@@ -802,7 +822,8 @@ function help(){modal('Come si gioca','',`<div class="tips">
 <div><b>Comanda</b>Tocca un'unità (doppio tocco: tutte quelle uguali), oppure Tutti, Terra, Aria, Mare o Area a sinistra. Poi tocca il terreno per muoverle o un nemico per attaccarlo.</div>
 <div><b>Vinci</b>Distruggi il quartier generale di ogni bot. Proteggi il tuo con torri, contraerea e mura.</div></div>`,[{t:'Al lavoro!'}])}
 function newGame(){clearSave();GRPS.forEach((g,i)=>GRPS[i]=[]);seed=(R()*1e9)|0;genMap();initFow();units=[];blds=[];proj=[];fx=[];beams=[];pings=[];nid=1;time=0;over=false;sel=[];selB=null;mode={k:null};barKey='';lastAlert=-99;
- const bs=basePos(cfg.bots+1);P=bs.map((b,o)=>({o,res:{e:450,a:180,o:180},alive:true,st:{b:0,l:0,k:0},up:{},ai:o?{t:2+o,thr:DIFF[cfg.diff].thr,wave:0,fail:{}}:null}));
+ const bs=cfg.mode===1?basePos(1):basePos(nb());P=bs.map((b,o)=>({o,res:{e:450,a:180,o:180},alive:true,st:{b:0,l:0,k:0},up:{},ai:o?{t:2+o,thr:DIFF[cfg.diff].thr,wave:0,fail:{}}:null}));
+ if(cfg.mode===1){P.push({o:1,res:{e:0,a:0,o:0},alive:true,st:{b:0,l:0,k:0},up:{},ai:null});SV={wave:0,next:[240,180,120][cfg.diff],gap:[110,90,75][cfg.diff],warned:0,rt:15}}else SV=null;
  bs.forEach((b,o)=>{const hq=addB('hq',o,b.x-1,b.y-1,true);for(const k of['sold','sold','sold','jeep']){const p=spawnPos(hq,'g');if(p){const u=addU(k,o,p.x,p.y)}}});
  computeVis();syncFow(true);resize();buildWorld3D();cam.d=VW<900?17:21;const h=bc(blds[0]);cam.x=h.x/T;cam.z=h.y/T+1;clampCam();saveT=3;
  show('game');paused=false;help()}
@@ -814,21 +835,21 @@ function saveGame(){if(scr!=='game'||over||!P.length||!terrCv)return;try{const r
   P:P.map(p=>({res:p.res,alive:p.alive,st:p.st,ai:p.ai,up:p.up})),
   B:blds.filter(b=>!b.dead).map(b=>[b.id,b.t,b.o,b.x,b.y,Math.round(b.hp),r2(b.built),b.q,r2(b.qt),b.rally,b.rs,r2(b.rt),b.seen?1:0]),
   U:units.filter(u=>!u.dead).map(u=>[u.id,u.t,u.o,Math.round(u.x),Math.round(u.y),Math.round(u.hp),Math.round(u.mhp),r2(u.ang),u.order,Math.round(u.gx),Math.round(u.gy)]),
-  G:GRPS,X:EXP?btoa(String.fromCharCode.apply(null,EXP)):''};
+  G:GRPS,S:SV,X:EXP?btoa(String.fromCharCode.apply(null,EXP)):''};
  localStorage.setItem(SKEY,JSON.stringify(sv))}catch(e){}}
 function resumeGame(sv){cfg={...cfg,...sv.cfg};seed=sv.seed;genMap();initFow();units=[];blds=[];proj=[];fx=[];beams=[];pings=[];time=sv.time;over=false;sel=[];selB=null;mode={k:null};barKey='';lastAlert=sv.lastAlert??-99;
  P=sv.P.map((p,o)=>({o,res:p.res,alive:p.alive,st:p.st,ai:p.ai,up:p.up||{}}));
  for(const a of sv.B){nid=a[0];const b=addB(a[1],a[2],a[3],a[4],a[6]>=1);b.hp=a[5];b.built=a[6];b.q=a[7]||[];b.qt=a[8]||0;b.rally=a[9]||null;b.rs=a[10]||null;b.rt=a[11]||0;b.seen=!b.o||!!a[12]}
  for(const a of sv.U){nid=a[0];const u=addU(a[1],a[2],a[3],a[4]);u.hp=a[5];u.mhp=a[6];u.ang=a[7];u.order=a[8]||{k:'idle'};u.gx=a[9];u.gy=a[10]}
- nid=sv.nid;GRPS.forEach((g,i)=>GRPS[i]=(sv.G&&sv.G[i])||[]);
+ nid=sv.nid;SV=sv.S||null;GRPS.forEach((g,i)=>GRPS[i]=(sv.G&&sv.G[i])||[]);
  for(const u of units){const o=u.order;if(o.k==='atk'){const t=units.find(e=>e.id===o.id)||blds.find(e=>e.id===o.id);if(t){u.tgt=t;setDest(u,epos(t).x,epos(t).y)}else u.order={k:'idle'}}else if(o.k==='move'||o.k==='amove')setDest(u,o.x,o.y)}
  if(sv.X){const r=atob(sv.X);for(let i=0;i<NN&&i<r.length;i++)EXP[i]=r.charCodeAt(i)}
  computeVis();syncFow(true);resize();buildWorld3D();cam.x=sv.cam.x;cam.z=sv.cam.z;cam.d=sv.cam.d;clampCam();saveT=10;
- show('game');modal('Partita ripresa',`${PLANETS[cfg.pl].n} · ${cfg.bots} bot · ${DIFF[cfg.diff].n} · ${Math.floor(time/60)} min di gioco`,'',[{t:'Continua'}])}
+ show('game');modal('Partita ripresa',`${modeTxt()} · ${Math.floor(time/60)} min di gioco`,'',[{t:'Continua'}])}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){saveGame();if(scr==='game'&&!paused&&!over)$('pause').onclick()}});
 addEventListener('pagehide',saveGame);
 function endGame(win){if(over)return;over=true;clearSave();const s=P[0].st,m=Math.floor(time/60),sec=Math.floor(time%60);
- setTimeout(()=>modal(win?'Vittoria!':'Sconfitta',win?`Hai conquistato ${PLANETS[cfg.pl].n}.`:'Il tuo quartier generale è caduto.',`<div class="tips"><div><b>Tempo</b>${m} min ${sec} s</div><div><b>Unità prodotte</b>${s.b}</div><div><b>Nemici distrutti</b>${s.k}</div><div><b>Perdite</b>${Math.max(0,s.l)}</div></div>`,[{t:'Nuova partita',f:()=>show('setup')},{t:'Guarda la mappa',alt:1}]),1200)}
+ setTimeout(()=>modal(cfg.mode===1?'La base è caduta':win?'Vittoria!':'Sconfitta',cfg.mode===1?survTxt():win?`Hai conquistato ${PLANETS[cfg.pl].n}.`:'Il tuo quartier generale è caduto.',`<div class="tips"><div><b>Tempo</b>${m} min ${sec} s</div><div><b>Unità prodotte</b>${s.b}</div><div><b>Nemici distrutti</b>${s.k}</div><div><b>Perdite</b>${Math.max(0,s.l)}</div></div>`,[{t:'Nuova partita',f:()=>show('setup')},{t:'Guarda la mappa',alt:1}]),1200)}
 $('bCont').onclick=()=>{audioInit();goFS();if(!initGL()){modal('Grafica 3D non disponibile','Non riesco a caricare il motore 3D. Controlla la connessione e ricarica la pagina.','',[{t:'Ok'}]);return}const sv=loadSave();if(sv)resumeGame(sv);else show('setup')};
 $('bPlay').onclick=()=>{audioInit();snd('click');show('setup')};
 $('bBack').onclick=()=>show('title');
@@ -838,7 +859,7 @@ function exitFS(){try{(document.exitFullscreen||document.webkitExitFullscreen).c
 const isFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>setTimeout(resize,120)));
 $('bGo').onclick=()=>{audioInit();goFS();if(!initGL()){modal('Grafica 3D non disponibile','Non riesco a caricare il motore 3D. Controlla la connessione e ricarica la pagina.','',[{t:'Ok'}]);return}newGame()};
-$('pause').onclick=()=>{if(paused)return;modal('Pausa',`${PLANETS[cfg.pl].n} · ${cfg.bots} bot · ${DIFF[cfg.diff].n}`,'',[{t:'Riprendi'},{t:'Suoni: '+(mute?'spenti':'accesi'),keep:1,f:()=>{mute=!mute;$('mA').children[1].textContent='Suoni: '+(mute?'spenti':'accesi')}},...(canFS()?[{t:isFS()?'Esci da schermo intero':'Schermo intero',alt:1,f:()=>{isFS()?exitFS():goFS()}}]:[]),{t:'Come si gioca',alt:1,f:help},{t:'Abbandona partita',alt:1,f:()=>{clearSave();show('setup')}}])};
+$('pause').onclick=()=>{if(paused)return;modal('Pausa',modeTxt(),'',[{t:'Riprendi'},{t:'Suoni: '+(mute?'spenti':'accesi'),keep:1,f:()=>{mute=!mute;$('mA').children[1].textContent='Suoni: '+(mute?'spenti':'accesi')}},...(canFS()?[{t:isFS()?'Esci da schermo intero':'Schermo intero',alt:1,f:()=>{isFS()?exitFS():goFS()}}]:[]),{t:'Come si gioca',alt:1,f:help},{t:'Abbandona partita',alt:1,f:()=>{clearSave();show('setup')}}])};
 function resize(){DPR=Math.min(devicePixelRatio||1,2);VW=innerWidth;VH=innerHeight;cv.width=VW*DPR;cv.height=VH*DPR;if(RD){RD.setPixelRatio(Math.min(devicePixelRatio||1,1.6));RD.setSize(VW,VH,false);CAM.aspect=VW/VH;CAM.updateProjectionMatrix()}if(P.length)clampCam()}
 addEventListener('resize',()=>{resize();if(scr==='setup')renderSetup()});
 let last=performance.now();
