@@ -58,6 +58,10 @@ i.e{background:var(--e)}i.a{background:var(--a)}i.o{background:var(--o)}
 #pause{width:44px;height:44px;border-radius:10px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center}
 #grp{position:absolute;left:calc(env(safe-area-inset-left) + 8px);top:calc(env(safe-area-inset-top) + 48px);display:grid;gap:5px}
 #grp button{min-width:62px;min-height:38px;padding:4px 10px;border-radius:10px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);font-size:14px}
+#sq{position:absolute;right:calc(env(safe-area-inset-right) + 8px);top:calc(env(safe-area-inset-top) + 122px);display:grid;gap:6px}
+#sq button{width:54px;height:44px;border-radius:10px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center;line-height:1;-webkit-touch-callout:none;position:relative}
+#sq button b{font-size:18px;color:var(--cy)}#sq button small{font-size:11px;color:#c9d6ff}#sq button.empty{opacity:.55}#sq button.empty b{color:var(--ink)}#sq button.on{box-shadow:inset 0 0 0 2px var(--cy)}
+@media (max-height:420px){#sq{top:calc(env(safe-area-inset-top) + 102px);gap:4px}#sq button{height:38px}}
 #grp button.on{background:var(--cy);color:#04202a}
 #msg{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);display:grid;gap:4px;justify-items:center;pointer-events:none;width:min(50vw,420px)}
 #msg div{background:rgba(255,138,61,.95);color:#1a0a00;padding:5px 14px;border-radius:999px;font-weight:700;animation:tin 3s forwards;text-align:center}
@@ -125,6 +129,7 @@ i.e{background:var(--e)}i.a{background:var(--a)}i.o{background:var(--o)}
     <button data-g="all">Tutti</button><button data-g="g">Terra</button><button data-g="a">Aria</button><button data-g="n">Mare</button><button data-g="box" id="boxB">Area</button>
   </div>
   <div id="tr"><canvas id="mini"></canvas><button id="pause" aria-label="Pausa"><svg width="16" height="16" viewBox="0 0 16 16"><rect x="2" y="1" width="4" height="14" rx="1" fill="#eef3ff"/><rect x="10" y="1" width="4" height="14" rx="1" fill="#eef3ff"/></svg></button></div>
+  <div id="sq"><button data-s="0" aria-label="Gruppo 1"><b>1</b><small></small></button><button data-s="1" aria-label="Gruppo 2"><b>2</b><small></small></button><button data-s="2" aria-label="Gruppo 3"><b>3</b><small></small></button></div>
   <div id="msg"></div>
   <div id="bar"></div>
 </div>
@@ -539,7 +544,7 @@ function bModel(t,o){const g=new THREE.Group(),tc=COL[o];let a=null;
   for(const[x,z]of[[-1.3,1.3],[0,1.3],[1.3,-1.3]])C3(g,MD.dark,.05,.15,x,.12,z);a=tt=>{arm.rotation.y=Math.sin(tt*.4)*.9+.4};break}
  case'tor':{C3(g,'#4a5160',.42,.3,0,0,0,'cyl6');C3(g,glow(tc),.44,.04,0,.14,0,'cyl6');C3(g,'#5d6678',.16,.6,0,.3);for(let i=0;i<3;i++){const q=i/3*Math.PI*2;B3(g,'#3a404c',.06,.5,.06,Math.cos(q)*.2,.3,Math.sin(q)*.2)}const e=S3(g,glow(tc),.17,0,1,0);const tr=new THREE.Group();tr.position.y=1;g.add(tr);g.userData.tur=tr;B3(tr,'#cfd6e4',.45,.06,.06,.25,-.03);a=tt=>{e.scale.setScalar(.15+Math.sin(tt*4)*.03)};break}
  case'aa':{C3(g,'#4a5160',.4,.26);C3(g,glow(tc),.41,.04,0,.12);const tr=new THREE.Group();tr.position.y=.34;g.add(tr);g.userData.tur=tr;B3(tr,'#6d778a',.32,.24,.32);for(const z of[-.12,.12]){const q=B3(tr,tc,.42,.11,.11,.14,.12,z);q.rotation.z=.4;S3(tr,'#ff6a2a',.04,.34,.24,z)}break}
- case'lab':{B3(g,'#4a5160',1.8,.34,1.8);B3(g,tc,1.84,.07,1.84,0,.28);mk('hemi',mat('#bfe8ff',{transparent:true,opacity:.8,emissive:'#2a6f99'}),.62,.62,.62,-.25,.34,-.15,g);C3(g,glow('#7dffb0'),.13,.32,-.25,.34,-.15);B3(g,'#5d6678',.5,.42,.5,.55,.34,.5);B3(g,WIN(),.4,.08,.52,.55,.55,.5);C3(g,MD.metal,.03,.75,.55,.76,.5);const orb=S3(g,glow(tc),.1,.55,1.55,.5);a=tt=>{orb.scale.setScalar(.8+Math.sin(tt*5)*.25)};break}
+ case'lab':{B3(g,'#4a5160',1.8,.34,1.8);B3(g,tc,1.84,.07,1.84,0,.28);mk('hemi',mat('#bfe8ff',{transparent:true,opacity:.8,emissive:'#2a6f99'}),.62,.62,.62,-.25,.34,-.15,g);C3(g,glow('#7dffb0'),.13,.32,-.25,.34,-.15);B3(g,'#5d6678',.5,.42,.5,.55,.34,.5);B3(g,WIN(),.4,.08,.52,.55,.55,.5);C3(g,MD.metal,.03,.75,.55,.76,.5);const orb=S3(g,glow(tc),.1,.55,1.55,.5);a=tt=>{orb.scale.setScalar(.1*(.8+Math.sin(tt*5)*.25))};break}
  case'mur':{B3(g,'#7c838f',1,.75,1);B3(g,'#9aa1ad',1.02,.08,1.02,0,.72);B3(g,tc,1.02,.07,1.02,0,.35);for(const[x,z]of[[-.35,-.35],[.35,-.35],[-.35,.35],[.35,.35]])B3(g,'#9aa1ad',.22,.14,.22,x,.8,z);break}}
  const ms=B[t].ms;g.userData.sy=1;if(ms){const f=B[t].s/ms;g.scale.set(f,(1+f)/2,f);g.userData.sy=(1+f)/2}
  g.userData.anim=a;g.traverse(c=>{if(c.isMesh){c.castShadow=true;c.receiveShadow=true}});return g}
@@ -571,7 +576,7 @@ function buildWorld3D(){
   inst(fl,GEO.sph,mat(['#ffd23f','#ff7ab6','#9ad8ff','#c77dff'][cfg.pl],{emissive:['#5a3a00','#5a1a33','#1a3a5a','#3a1a5a'][cfg.pl]}),d=>({x:d.x,y:.36,z:d.y,sx:.035*d.s,sy:.035*d.s,sz:.035*d.s}),1)}
  for(const s of spots){const g=new THREE.Group();g.position.set(s.x+.5,.3,s.y+.5);if(s.k==='a'){C3(g,glow('#48b6ff'),.36,.04);g.userData.b=S3(g,mat('#c8ecff',{emissive:'#48b6ff'}),.09,0,.25,0)}else{C3(g,MD.black,.38,.04);const r=mk('ring',glow('#a37cff'),.46,1,.46,0,.06,0,g)}W3.add(g);s.g=g}
  FXG=new THREE.Group();W3.add(FXG);
- RINGS.length=0;TERR=null;GHOST=null}
+ RINGS.length=0;TERR=null;GHOST=null;dnNight=null}
 const RINGS=[];let TERR=null,GHOST=null,GHOSTK='';
 const ringMat=new Map();
 function ring(i,x,y,z,r,c,op=.9){let m=RINGS[i];if(!m){m=new THREE.Mesh(GEO.ring,new THREE.MeshBasicMaterial({color:c,transparent:true,depthWrite:false}));m.renderOrder=2;W3.add(m);RINGS[i]=m}m.visible=true;m.material.color.set(c);m.material.opacity=op;m.position.set(x,y,z);m.scale.set(r,1,r);return m}
@@ -630,8 +635,16 @@ function sync3D(){
   if(GHOSTK!==mode.t){if(GHOST)W3.remove(GHOST);GHOST=bModel(mode.t,0);const gm=new THREE.MeshBasicMaterial({color:'#5dff9a',transparent:true,opacity:.5,depthWrite:false});GHOST.traverse(c=>{if(c.isMesh){c.material=gm;c.castShadow=false}});GHOST.userData.gm=gm;W3.add(GHOST);GHOSTK=mode.t}
   GHOST.visible=mode.tx!=null;if(mode.tx!=null){const s=B[mode.t].s;GHOST.position.set(mode.tx+s/2,.3,mode.ty+s/2);GHOST.userData.gm.color.set(canPlace(0,mode.t,mode.tx,mode.ty)?'#5dff9a':'#ff4a3a')}}
  else{if(TERR){W3.remove(TERR);TERR=null}if(GHOST){W3.remove(GHOST);GHOST=null;GHOSTK=''}}}
+const DAYL=300;let DN=null,dnNight=null;
+function dayNight(){if(!DN)DN={a:new THREE.Color(),b:new THREE.Color(),k:-1};const PL=PLANETS[cfg.pl],ph=(time/DAYL+.12)%1,day=Math.sin(ph*Math.PI*2),k=clamp(day*1.6+.4,0,1),A=DN.a,Bc=DN.b;
+ if(k<.5)A.set('#8095d6').lerp(Bc.set('#ffa865'),k*2);else A.set('#ffa865').lerp(Bc.set(PL.sun),(k-.5)*2);SUN.color.copy(A);SUN.intensity=.32+.43*k;
+ HEMI.color.set('#7084cc').lerp(Bc.set(PL.sky),k);HEMI.intensity=.66+.14*k;
+ if(SC.background&&SC.background.isColor){A.set(PL.sea[0]);Bc.copy(A).multiplyScalar(.55).lerp(A,k);SC.background.copy(Bc);if(SC.fog)SC.fog.color.copy(Bc)}
+ if(Math.abs(k-DN.k)>.02){DN.k=k;for(const m of Object.values(MATS)){if(!m.emissive||m.emissive.getHex()===0)continue;if(m.userData.ei===undefined)m.userData.ei=m.emissiveIntensity;m.emissiveIntensity=m.userData.ei*(1+(1-k)*1.4)}}
+ const night=k<.25;if(dnNight!==null&&night!==dnNight&&scr==='game'&&!paused)msg(night?'Scende la notte':'Sorge il sole',1);dnNight=night;
+ const an=ph*Math.PI*2;return{ox:-Math.cos(an)*16,oy:14+18*Math.max(.15,day),oz:8+Math.sin(an)*4}}
 function updateCam(){CAM.position.set(cam.x,cam.d*Math.sin(PITCH),cam.z+cam.d*Math.cos(PITCH));CAM.lookAt(cam.x,0,cam.z);CAM.updateMatrixWorld();
- SUN.position.set(cam.x-14,32,cam.z+10);SUN.target.position.set(cam.x,0,cam.z-cam.d*.15);const r=cam.d*.95+4,sc=SUN.shadow.camera;sc.left=-r;sc.right=r;sc.top=r;sc.bottom=-r;sc.updateProjectionMatrix()}
+ const so=dayNight();SUN.position.set(cam.x+so.ox,so.oy,cam.z+so.oz);SUN.target.position.set(cam.x,0,cam.z-cam.d*.15);const r=cam.d*.95+4,sc=SUN.shadow.camera;sc.left=-r;sc.right=r;sc.top=r;sc.bottom=-r;sc.updateProjectionMatrix()}
 const RAY=()=>new THREE.Raycaster();let _ray=null,_pl=null;
 function groundRaw(sx,sy,h=.3){if(!_ray){_ray=new THREE.Raycaster();_pl=new THREE.Plane(new THREE.Vector3(0,1,0),0)}_pl.constant=-h;_ray.setFromCamera({x:sx/VW*2-1,y:-(sy/VH)*2+1},CAM);const p=new THREE.Vector3();return _ray.ray.intersectPlane(_pl,p)?p:null}
 function toW(sx,sy){const p=groundRaw(sx,sy);return p?{x:p.x*T,y:p.z*T}:{x:-999,y:-999}}
@@ -657,7 +670,7 @@ function msg(t,good){const d=document.createElement('div');d.textContent=t;if(go
 function rates(){const r={e:0,a:0,o:0};for(const b of blds)if(b.o===0&&b.built>=1&&B[b.t].inc)for(const k in B[b.t].inc)r[k]+=B[b.t].inc[k]*(1+.2*up(0,'est'));return r}
 let rtT=0;
 function hud(dt){const p=P[0];$('rE').textContent=Math.floor(p.res.e);$('rA').textContent=Math.floor(p.res.a);$('rO').textContent=Math.floor(p.res.o);
- rtT-=dt;if(rtT<=0){rtT=1;const r=rates();$('iE').textContent='+'+Math.round(r.e*60)+'/min';$('iA').textContent='+'+Math.round(r.a*60)+'/min';$('iO').textContent='+'+Math.round(r.o*60)+'/min'}
+ rtT-=dt;if(rtT<=0){rtT=1;sqUI();const r=rates();$('iE').textContent='+'+Math.round(r.e*60)+'/min';$('iA').textContent='+'+Math.round(r.a*60)+'/min';$('iO').textContent='+'+Math.round(r.o*60)+'/min'}
  renderBar()}
 function renderBar(){const p=P[0];let key,html='';
  if(mode.k==='place'){key='pl'+mode.t;html=`<div class="info"><b>${B[mode.t].n}</b>Tocca la mappa dentro la tua zona (cerchi azzurri)${B[mode.t].spot?(B[mode.t].spot==='a'?'<br>sopra una sorgente blu':'<br>sopra un giacimento nero'):''}${B[mode.t].coast?'<br>vicino al mare':''}</div><button class="cmd" data-c="cancel">Annulla</button>`}
@@ -688,6 +701,17 @@ $('bar').addEventListener('click',e=>{const t=e.target.closest('[data-c]');if(!t
  else if(c==='desel'){sel=[];selB=null}
  else if(c==='demo'){const b=selB;if(b){const d=B[b.t];pay(p,d.c,-.5);b.hp=0;kill(b,0);P[0].st.l--;P[0].st.k--;selB=null}}
  barKey='';renderBar()});
+const GRPS=[[],[],[]];let sqLast={i:-1,t:0};
+function sqUnits(i){const ids=new Set(GRPS[i]);return units.filter(u=>u.o===0&&!u.dead&&ids.has(u.id))}
+function saveSq(i){const l=sel.filter(u=>u.o===0&&!u.dead);if(!l.length){msg('Seleziona delle unità, poi tieni premuto '+(i+1));return}GRPS[i]=l.map(u=>u.id);snd('done');msg('Gruppo '+(i+1)+' salvato: '+l.length+' unità',1);sqUI()}
+function tapSq(i){const l=sqUnits(i);if(!l.length){if(sel.length)saveSq(i);else msg('Gruppo '+(i+1)+' vuoto: seleziona unità e tocca '+(i+1));return}
+ const now=performance.now();if(sqLast.i===i&&now-sqLast.t<450){let x=0,z=0;for(const u of l){x+=u.x;z+=u.y}cam.x=x/l.length/T;cam.z=z/l.length/T+1;clampCam()}sqLast={i,t:now};
+ sel=l;selB=null;mode={k:null};$('boxB').classList.remove('on');barKey='';snd('click');sqUI()}
+function sqUI(){document.querySelectorAll('#sq button').forEach(b=>{const i=+b.dataset.s,l=sqUnits(i),n=l.length;b.querySelector('small').textContent=n?n+' u.':'vuoto';b.classList.toggle('empty',!n);b.classList.toggle('on',n>0&&sel.length===n&&l.every(u=>sel.includes(u)))})}
+document.querySelectorAll('#sq button').forEach(btn=>{const i=+btn.dataset.s;let lp=null,fired=false;
+ btn.addEventListener('pointerdown',()=>{if(paused)return;fired=false;clearTimeout(lp);lp=setTimeout(()=>{fired=true;saveSq(i)},550)});
+ const cancel=()=>clearTimeout(lp);btn.addEventListener('pointerleave',cancel);btn.addEventListener('pointercancel',cancel);
+ btn.addEventListener('pointerup',()=>{clearTimeout(lp);if(paused||fired)return;tapSq(i)});btn.addEventListener('contextmenu',e=>e.preventDefault())});
 document.querySelectorAll('#grp button').forEach(b=>b.addEventListener('click',()=>{if(paused)return;const g=b.dataset.g;snd('click');if(g==='box'){mode=mode.k==='box'?{k:null}:{k:'box'};b.classList.toggle('on',mode.k==='box');return}
  sel=units.filter(u=>u.o===0&&(g==='all'||U[u.t].d===g));selB=null;mode={k:null};$('boxB').classList.remove('on');if(!sel.length)msg('Nessuna unità di questo tipo');barKey=''}));
 
@@ -771,11 +795,13 @@ function help(){modal('Come si gioca','',`<div class="tips">
 <div><b>Nebbia di guerra</b>Vedi solo vicino alle tue unità e ai tuoi edifici. Manda qualcuno in esplorazione: le mongolfiere vedono lontanissimo.</div>
 <div><b>Laboratorio</b>Ricerca potenziamenti per armi, corazze, aerei, motori, difese, estrazione e radar. Ognuno ha 3 livelli.</div>
 <div><b>Salvataggio</b>La partita si salva da sola. Se chiudi il gioco, la ritrovi con Continua.</div>
+<div><b>Gruppi</b>Seleziona delle unità e tieni premuto 1, 2 o 3 a destra per salvarle. Poi un tocco le riseleziona, due tocchi ci portano la telecamera.</div>
+<div><b>Giorno e notte</b>Ogni 5 minuti il sole tramonta: di notte le basi si illuminano.</div>
 <div><b>Risorse</b>Pannelli solari per l'energia, estrattori sulle sorgenti blu, pozzi sui giacimenti neri.</div>
 <div><b>Produci</b>Tocca una tua fabbrica, caserma, aeroporto o cantiere e scegli le unità da mettere in coda.</div>
 <div><b>Comanda</b>Tocca un'unità (doppio tocco: tutte quelle uguali), oppure Tutti, Terra, Aria, Mare o Area a sinistra. Poi tocca il terreno per muoverle o un nemico per attaccarlo.</div>
 <div><b>Vinci</b>Distruggi il quartier generale di ogni bot. Proteggi il tuo con torri, contraerea e mura.</div></div>`,[{t:'Al lavoro!'}])}
-function newGame(){clearSave();seed=(R()*1e9)|0;genMap();initFow();units=[];blds=[];proj=[];fx=[];beams=[];pings=[];nid=1;time=0;over=false;sel=[];selB=null;mode={k:null};barKey='';lastAlert=-99;
+function newGame(){clearSave();GRPS.forEach((g,i)=>GRPS[i]=[]);seed=(R()*1e9)|0;genMap();initFow();units=[];blds=[];proj=[];fx=[];beams=[];pings=[];nid=1;time=0;over=false;sel=[];selB=null;mode={k:null};barKey='';lastAlert=-99;
  const bs=basePos(cfg.bots+1);P=bs.map((b,o)=>({o,res:{e:450,a:180,o:180},alive:true,st:{b:0,l:0,k:0},up:{},ai:o?{t:2+o,thr:DIFF[cfg.diff].thr,wave:0,fail:{}}:null}));
  bs.forEach((b,o)=>{const hq=addB('hq',o,b.x-1,b.y-1,true);for(const k of['sold','sold','sold','jeep']){const p=spawnPos(hq,'g');if(p){const u=addU(k,o,p.x,p.y)}}});
  computeVis();syncFow(true);resize();buildWorld3D();cam.d=VW<900?17:21;const h=bc(blds[0]);cam.x=h.x/T;cam.z=h.y/T+1;clampCam();saveT=3;
@@ -788,13 +814,13 @@ function saveGame(){if(scr!=='game'||over||!P.length||!terrCv)return;try{const r
   P:P.map(p=>({res:p.res,alive:p.alive,st:p.st,ai:p.ai,up:p.up})),
   B:blds.filter(b=>!b.dead).map(b=>[b.id,b.t,b.o,b.x,b.y,Math.round(b.hp),r2(b.built),b.q,r2(b.qt),b.rally,b.rs,r2(b.rt),b.seen?1:0]),
   U:units.filter(u=>!u.dead).map(u=>[u.id,u.t,u.o,Math.round(u.x),Math.round(u.y),Math.round(u.hp),Math.round(u.mhp),r2(u.ang),u.order,Math.round(u.gx),Math.round(u.gy)]),
-  X:EXP?btoa(String.fromCharCode.apply(null,EXP)):''};
+  G:GRPS,X:EXP?btoa(String.fromCharCode.apply(null,EXP)):''};
  localStorage.setItem(SKEY,JSON.stringify(sv))}catch(e){}}
 function resumeGame(sv){cfg={...cfg,...sv.cfg};seed=sv.seed;genMap();initFow();units=[];blds=[];proj=[];fx=[];beams=[];pings=[];time=sv.time;over=false;sel=[];selB=null;mode={k:null};barKey='';lastAlert=sv.lastAlert??-99;
  P=sv.P.map((p,o)=>({o,res:p.res,alive:p.alive,st:p.st,ai:p.ai,up:p.up||{}}));
  for(const a of sv.B){nid=a[0];const b=addB(a[1],a[2],a[3],a[4],a[6]>=1);b.hp=a[5];b.built=a[6];b.q=a[7]||[];b.qt=a[8]||0;b.rally=a[9]||null;b.rs=a[10]||null;b.rt=a[11]||0;b.seen=!b.o||!!a[12]}
  for(const a of sv.U){nid=a[0];const u=addU(a[1],a[2],a[3],a[4]);u.hp=a[5];u.mhp=a[6];u.ang=a[7];u.order=a[8]||{k:'idle'};u.gx=a[9];u.gy=a[10]}
- nid=sv.nid;
+ nid=sv.nid;GRPS.forEach((g,i)=>GRPS[i]=(sv.G&&sv.G[i])||[]);
  for(const u of units){const o=u.order;if(o.k==='atk'){const t=units.find(e=>e.id===o.id)||blds.find(e=>e.id===o.id);if(t){u.tgt=t;setDest(u,epos(t).x,epos(t).y)}else u.order={k:'idle'}}else if(o.k==='move'||o.k==='amove')setDest(u,o.x,o.y)}
  if(sv.X){const r=atob(sv.X);for(let i=0;i<NN&&i<r.length;i++)EXP[i]=r.charCodeAt(i)}
  computeVis();syncFow(true);resize();buildWorld3D();cam.x=sv.cam.x;cam.z=sv.cam.z;cam.d=sv.cam.d;clampCam();saveT=10;
