@@ -8,8 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Fronte Stellare">
-<meta name="theme-color" content="#070b1a">
-<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-512.png"><link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#070b1a"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-512.png"><link rel="manifest" href="manifest.json">
 <meta name="claude:search" content="Fronte Stellare è uno strategico in tempo reale per telefono in orizzontale: scegli un pianeta alieno, estrai acqua e petrolio, produci energia con pannelli solari e costruisci caserme, fabbriche di carri armati, aeroporti e cantieri navali. Comandi soldati, jeep, tank, artiglieria, caccia, bombardieri, mongolfiere, navi e sottomarini, difendi la base con torri e mura e conquisti le basi dei bot avversari. Gioco RTS di strategia e conquista con grafica fumetto futuristica.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
@@ -74,7 +73,7 @@ i.e{background:var(--e)}i.a{background:var(--a)}i.o{background:var(--o)}
 #bar{position:absolute;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom) + 90px);padding:6px calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 6px) calc(env(safe-area-inset-left) + 8px);background:linear-gradient(rgba(7,11,26,0),rgba(7,11,26,.92) 22%);display:flex;gap:6px;align-items:stretch;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}
 #bar::-webkit-scrollbar{display:none}
 .card{flex:none;width:100px;height:78px;overflow:hidden;font-size:11px;display:grid;justify-items:center;gap:1px;padding:4px 4px 5px;border-radius:12px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);font-size:12px;line-height:1.15;text-align:center}
-.card img{width:34px;height:34px}.card{position:relative}.card em{position:absolute;top:3px;right:4px;min-width:20px;padding:1px 5px;border-radius:9px;background:var(--cy);color:#04202a;font-style:normal;font-weight:700;font-size:12px}
+.card img{width:34px;height:34px}.cats{flex:none;display:grid;grid-template-columns:repeat(2,58px);gap:4px}.cats button{height:37px;border-radius:9px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);display:grid;justify-items:center;align-content:center;padding:1px;line-height:1}.cats img{width:24px;height:19px;object-fit:contain}.cats span{font-size:9px;font-weight:700;color:#c9d6ff}.cats button.on{background:var(--cy)}.cats button.on span{color:#04202a}.card{position:relative}.card em{position:absolute;top:3px;right:4px;min-width:20px;padding:1px 5px;border-radius:9px;background:var(--cy);color:#04202a;font-style:normal;font-weight:700;font-size:12px}
 .card .c{font-size:11px;color:#c9d6ff;display:flex;gap:3px;flex-wrap:nowrap!important;flex-wrap:wrap;justify-content:center}
 .card .c i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:2px}
 .card:disabled{opacity:.42}
@@ -160,6 +159,7 @@ const PLANETS=[
  {n:'Viridia',d:'Giungla aliena viola, ricca di funghi luminosi.',land:['#6b4c9a','#5a3f86','#8866b6'],sand:'#c6a5df',sea:['#0b4a4a','#127070','#1d9494'],thr:.43,dec:'alien',sky:'#f0dcff',sun:'#fff0ff'}
 ];
 const RN={e:'Energia',a:'Acqua',o:'Petrolio'};
+const BCATS=[{n:'Risorse',ic:'pan',k:['pan','h2o','oil']},{n:'Esercito',ic:'fab',k:['cas','fab','aer','nav']},{n:'Difese',ic:'tor',k:['tor','aa','mur','cnc']},{n:'Supporto',ic:'lab',k:['lab','gen']}];let BCAT=0;
 const B={
  hq:{n:'Quartier generale',d:'Il cuore della base',s:3,hp:1700,c:{},inc:{e:3,a:.7,o:.7},gun:{dmg:10,rng:190,cd:.8,hit:'gna',k:'bullet'}},
  pan:{n:'Pannello solare',d:'+1,2 energia al secondo',s:1,ms:2,hp:120,c:{e:35},inc:{e:1.2},t:4},
@@ -850,7 +850,7 @@ function renderBar(){const p=P[0];let key,html='';if(mode.mv&&mode.mv.dead)mode=
   else if(d.mk&&b.built>=1){key='f'+b.id+b.q.join()+d.mk.map(k=>afford(p,U[k].c)?1:0).join('')+(ucount(0)>=CAP[0])+engN(0)+(b.rep?'r':'');
    html=`<div class="info"><b>${d.n}</b>Coda ${b.q.length}/${QMAX} · unità <span id="un">${ucount(0)}</span>${d.mk.includes('ing')?'<br>Ingegneri '+engN(0)+'/'+ENGMAX:'<br><small>Tieni premuto: ×5 · Maiusc ×5 · Ctrl ×10</small>'}</div>`+d.mk.map(k=>`<button class="card" data-c="mk" data-v="${k}" ${afford(p,U[k].c)&&b.q.length<QMAX&&canMk(0,k)?'':'disabled'}><img src="${ICON[k]}" alt="">${b.q.filter(x=>x===k).length?'<em>'+b.q.filter(x=>x===k).length+'</em>':''}<span>${U[k].n}</span><span class="c">${costTxt(U[k].c)}</span></button>`).join('')+b.q.map((k,i)=>`<button class="q" data-c="unq" data-v="${i}" aria-label="Annulla ${U[k].n}"><img src="${ICON[k]}" alt="">${i===0?`<span><i id="qp" style="width:${b.qt/U[k].t*100}%"></i></span>`:''}</button>`).join('')+`<button class="cmd ${b.rep?'hot':''}" data-c="rep">Ripeti<br>${b.rep?'sì':'no'}</button><button class="cmd" data-c="rally">Raduno</button><button class="cmd" data-c="mvb">Sposta</button><button class="cmd" data-c="desel">Chiudi</button>`}
   else{key='b'+b.id+(b.built<1);html=`<div class="info"><b>${d.n}</b><span id="bi">${b.built<1?'In costruzione '+Math.round(b.built*100)+'%':d.d} · ${Math.ceil(b.hp)}/${b.mhp}</span></div><button class="cmd" data-c="mvb">Sposta</button>${b.t!=='hq'?'<button class="cmd" data-c="demo">Demolisci</button>':''}<button class="cmd" data-c="desel">Chiudi</button>`}}
- else{key='m'+BK.map(k=>afford(p,B[k].c)?1:0).join('');html=BK.map(k=>`<button class="card" data-c="build" data-v="${k}" ${afford(p,B[k].c)?'':'disabled'}><img src="${ICON[k]}" alt="">${B[k].inc&&k!=='hq'?'<em class="pr">+'+Object.keys(B[k].inc).map(r=>'<i class="'+r+'"></i>').join('')+'</em>':''}<span>${B[k].n}</span><span class="c">${costTxt(B[k].c)}</span></button>`).join('')}
+ else{const CK=BCATS[BCAT].k;key='m'+BCAT+CK.map(k=>afford(p,B[k].c)?1:0).join('');html=`<div class="cats">${BCATS.map((c,i)=>`<button class="${i===BCAT?'on':''}" data-c="cat" data-v="${i}" aria-label="${c.n}"><img src="${ICON[c.ic]}" alt=""><span>${c.n}</span></button>`).join('')}</div>`+CK.map(k=>`<button class="card" data-c="build" data-v="${k}" ${afford(p,B[k].c)?'':'disabled'}><img src="${ICON[k]}" alt="">${B[k].inc&&k!=='hq'?'<em class="pr">+'+Object.keys(B[k].inc).map(r=>'<i class="'+r+'"></i>').join('')+'</em>':''}<span>${B[k].n}</span><span class="c">${costTxt(B[k].c)}</span></button>`).join('')}
  if(key!==barKey){barKey=key;$('bar').innerHTML=html}
  const b=selB,qp=$('qp'),lp=$('lp'),bi=$('bi'),un=$('un');
  if(b&&qp){if(b.rs)qp.style.width=b.rt/rTime(up(0,b.rs))*100+'%';else if(b.q.length)qp.style.width=Math.min(1,b.qt/U[b.q[0]].t)*100+'%'}
@@ -864,7 +864,8 @@ $('bar').addEventListener('pointerdown',e=>{lpF=false;clearTimeout(lpB);const t=
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>$('bar').addEventListener(ev,()=>clearTimeout(lpB)));
 $('bar').addEventListener('contextmenu',e=>e.preventDefault());
 $('bar').addEventListener('click',e=>{const t=e.target.closest('[data-c]');if(!t||paused)return;const c=t.dataset.c,v=t.dataset.v,p=P[0];snd('click');
- if(c==='build'){mode={k:'place',t:v,tx:null,ty:null};sel=[];selB=null}
+ if(c==='cat'){BCAT=+v}
+ else if(c==='build'){mode={k:'place',t:v,tx:null,ty:null};sel=[];selB=null}
  else if(c==='cancel')mode={k:null};
  else if(c==='mk'){if(lpF){lpF=false;return}queueN(v,e.shiftKey?5:(e.ctrlKey||e.metaKey)?10:1)}
  else if(c==='unq'){const b=selB;if(b){const k=b.q.splice(+v,1)[0];if(k){pay(p,U[k].c,-1);if(+v===0)b.qt=0}}}
@@ -1032,7 +1033,7 @@ const tutCnt=k=>blds.filter(b=>b.o===0&&!b.dead&&b.t===k).length;
 function tutDone(){try{localStorage.setItem('fronteStellare.tut','1')}catch(e){}}
 function tutStep(i){TUT.i=i;if(i<0||i>=TUTS.length){TUT.i=-1;$('tut').classList.remove('on');document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));tutDone();return}
  const s=TUTS[i];TUT.base=s.b?tutCnt(s.b):s.u?P[0].st.b:0;TUT.mv=false;$('tutK').textContent='Tutorial · '+(i+1)+'/'+TUTS.length;$('tutT').textContent=s.t;$('tutP').textContent=s.p;$('tutN').textContent=s.end?'Fine':'Avanti';$('tut').classList.add('on');
- if(s.b&&B[s.b]){mode={k:null};sel=[];selB=null;barKey=''}}
+ if(s.b&&B[s.b]){const ci=BCATS.findIndex(c=>c.k.includes(s.b));if(ci>=0)BCAT=ci;mode={k:null};sel=[];selB=null;barKey=''}}
 function startTut(){tutStep(0)}
 function tutTick(){if(TUT.i<0)return;const s=TUTS[TUT.i];
  const ok=s.b?tutCnt(s.b)>TUT.base:s.u?P[0].st.b>TUT.base:s.mv?TUT.mv:false;if(ok){snd('done');msg('Ottimo!',1);tutStep(TUT.i+1);return}
