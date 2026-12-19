@@ -66,6 +66,10 @@ i.e{background:var(--e)}i.a{background:var(--a)}i.o{background:var(--o)}
 #msg{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 100px);transform:translateX(-50%);display:grid;gap:4px;justify-items:center;pointer-events:none;width:min(50vw,420px)}
 #msg div{background:rgba(255,138,61,.95);color:#1a0a00;padding:5px 14px;border-radius:999px;font-weight:700;animation:tin 3s forwards;text-align:center}
 #msg div.g{background:rgba(62,224,255,.95);color:#04202a}
+#tut{position:absolute;left:calc(env(safe-area-inset-left) + 8px);bottom:calc(env(safe-area-inset-bottom) + 98px);width:min(300px,40vw);background:rgba(10,16,38,.94);border-radius:14px;padding:9px 12px;box-shadow:inset 0 0 0 2px var(--cy),0 8px 30px rgba(0,0,0,.5);display:none;pointer-events:auto}#tut.on{display:block}
+#tut small{display:block;font-size:11px;color:#9fb0e0}#tut b{display:block;color:var(--cy);font-size:16px}#tut p{margin:3px 0 7px;font-size:12px;line-height:1.3;font-weight:500}#tut button{padding:6px 12px;border-radius:9px;background:#1a2752;box-shadow:inset 0 0 0 1px #3a4b80;font-size:13px;font-weight:700}#tut #tutN{background:var(--cy);color:#04202a;box-shadow:none}
+.hl{animation:hl 1s infinite}@keyframes hl{50%{box-shadow:inset 0 0 0 3px #ffd23f,0 0 18px #ffd23f}}
+#res .rp{pointer-events:auto;cursor:pointer}.card{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.card em.pr{background:#0e1630;color:#fff;box-shadow:inset 0 0 0 1px var(--line);display:flex;align-items:center;gap:2px;padding:1px 5px}.card em.pr i{display:inline-block;width:8px;height:8px;border-radius:50%}
 @keyframes tin{0%{opacity:0}8%,80%{opacity:1}100%{opacity:0}}
 #bar{position:absolute;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom) + 90px);padding:6px calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 6px) calc(env(safe-area-inset-left) + 8px);background:linear-gradient(rgba(7,11,26,0),rgba(7,11,26,.92) 22%);display:flex;gap:6px;align-items:stretch;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}
 #bar::-webkit-scrollbar{display:none}
@@ -134,6 +138,7 @@ i.e{background:var(--e)}i.a{background:var(--a)}i.o{background:var(--o)}
   <div id="tr"><canvas id="mini"></canvas><button id="spd" aria-label="Velocità">×1</button><button id="pause" aria-label="Pausa"><svg width="16" height="16" viewBox="0 0 16 16"><rect x="2" y="1" width="4" height="14" rx="1" fill="#eef3ff"/><rect x="10" y="1" width="4" height="14" rx="1" fill="#eef3ff"/></svg></button></div>
   <div id="sq"><button data-s="0" aria-label="Gruppo 1"><b>1</b><small></small></button><button data-s="1" aria-label="Gruppo 2"><b>2</b><small></small></button><button data-s="2" aria-label="Gruppo 3"><b>3</b><small></small></button></div>
   <div id="msg"></div>
+  <div id="tut"><small id="tutK"></small><b id="tutT"></b><p id="tutP"></p><div class="row"><button id="tutN">Avanti</button><button id="tutS">Salta tutorial</button></div></div>
   <div id="bar"></div>
 </div>
 <div id="modal"><div id="mbox"><h2 id="mT"></h2><p id="mP"></p><div id="mB"></div><div id="mA"></div></div></div>
@@ -336,7 +341,7 @@ function setDest(u,x,y){u.dx=x;u.dy=y;u.rp=1.3;const d=U[u.t].d;if(d==='a'){u.pa
  PO=u.o;const p=astar((u.x/T)|0,(u.y/T)|0,(x/T)|0,(y/T)|0,d);if(!p){PO=-1;u.path=null;return false}
  const gi=((y/T)|0)*MW+((x/T)|0);if(inB((x/T)|0,(y/T)|0)&&pass(gi,d)){if(p.length)p[p.length-1]={x,y};else p.push({x,y})}
  PO=-1;u.path=p;return true}
-function formation(list,x,y,k){const n=list.length;if(!n)return;let cx=0,cy=0;for(const u of list){cx+=u.x;cy+=u.y}cx/=n;cy/=n;const a=hyp(x-cx,y-cy)>5?Math.atan2(y-cy,x-cx):-Math.PI/2,ca=Math.cos(a),sa=Math.sin(a),cols=Math.ceil(Math.sqrt(n));
+function formation(list,x,y,k){const n=list.length;if(!n)return;if(list[0].o===0)TUT.mv=true;let cx=0,cy=0;for(const u of list){cx+=u.x;cy+=u.y}cx/=n;cy/=n;const a=hyp(x-cx,y-cy)>5?Math.atan2(y-cy,x-cx):-Math.PI/2,ca=Math.cos(a),sa=Math.sin(a),cols=Math.ceil(Math.sqrt(n));
  const L=[...list].sort((p,q)=>(-sa*p.x+ca*p.y)-(-sa*q.x+ca*q.y));
  L.forEach((u,i)=>{let f=0,s=0;if(FORM===1){s=(i-(n-1)/2)*30}else if(FORM===2){const j=Math.round(i-(n-1)/2),q=Math.abs(j);s=j*30;f=-q*26}else{const sp=FORM===3?62:30,r=Math.floor(i/cols),c=i%cols;s=(c-(cols-1)/2)*sp;f=-(r-(Math.ceil(n/cols)-1)/2)*sp}
   const ox=ca*f-sa*s,oy=sa*f+ca*s;u.order={k,x:x+ox,y:y+oy};u.tgt=k==='move'?null:u.tgt;setDest(u,x+ox,y+oy)})}
@@ -843,19 +848,25 @@ function renderBar(){const p=P[0];let key,html='';if(mode.mv&&mode.mv.dead)mode=
    key='L'+b.id+(cur||'')+RK.map(k=>up(0,k)+(afford(p,rCost(k,up(0,k)))?'1':'0')+(busy(k)?'b':'')).join('');
    html=`<div class="info"><b>${d.n}</b>${cur?`Ricerca: ${RS[cur].n} ${LV[up(0,cur)]} · <span id="lp">${Math.round(pr*100)}%</span>`:'Scegli un potenziamento.<br>Ognuno ha 3 livelli.'}</div>`+(cur?`<button class="q" data-c="unrs" aria-label="Annulla ricerca"><img src="${ICON[RS[cur].ic]}" alt=""><span><i id="qp" style="width:${pr*100}%"></i></span></button>`:'')+RK.map(k=>{const l=up(0,k),mx=l>=RMAX;return`<button class="card rs" data-c="rs" data-v="${k}" ${!mx&&!cur&&!busy(k)&&afford(p,rCost(k,l))?'':'disabled'}><span><b>${RS[k].n}</b> ${mx?'MAX':LV[l]}</span><small>${RS[k].d}</small><span class="c">${mx?'Completata':costTxt(rCost(k,l))}</span></button>`}).join('')+`<button class="cmd" data-c="mvb">Sposta</button><button class="cmd" data-c="desel">Chiudi</button>`}
   else if(d.mk&&b.built>=1){key='f'+b.id+b.q.join()+d.mk.map(k=>afford(p,U[k].c)?1:0).join('')+(ucount(0)>=CAP[0])+engN(0)+(b.rep?'r':'');
-   html=`<div class="info"><b>${d.n}</b>Coda ${b.q.length}/${QMAX} · unità <span id="un">${ucount(0)}</span>${d.mk.includes('ing')?'<br>Ingegneri '+engN(0)+'/'+ENGMAX:''}</div>`+d.mk.map(k=>`<button class="card" data-c="mk" data-v="${k}" ${afford(p,U[k].c)&&b.q.length<QMAX&&canMk(0,k)?'':'disabled'}><img src="${ICON[k]}" alt="">${b.q.filter(x=>x===k).length?'<em>'+b.q.filter(x=>x===k).length+'</em>':''}<span>${U[k].n}</span><span class="c">${costTxt(U[k].c)}</span></button>`).join('')+b.q.map((k,i)=>`<button class="q" data-c="unq" data-v="${i}" aria-label="Annulla ${U[k].n}"><img src="${ICON[k]}" alt="">${i===0?`<span><i id="qp" style="width:${b.qt/U[k].t*100}%"></i></span>`:''}</button>`).join('')+`<button class="cmd ${b.rep?'hot':''}" data-c="rep">Ripeti<br>${b.rep?'sì':'no'}</button><button class="cmd" data-c="rally">Raduno</button><button class="cmd" data-c="mvb">Sposta</button><button class="cmd" data-c="desel">Chiudi</button>`}
+   html=`<div class="info"><b>${d.n}</b>Coda ${b.q.length}/${QMAX} · unità <span id="un">${ucount(0)}</span>${d.mk.includes('ing')?'<br>Ingegneri '+engN(0)+'/'+ENGMAX:'<br><small>Tieni premuto: ×5 · Maiusc ×5 · Ctrl ×10</small>'}</div>`+d.mk.map(k=>`<button class="card" data-c="mk" data-v="${k}" ${afford(p,U[k].c)&&b.q.length<QMAX&&canMk(0,k)?'':'disabled'}><img src="${ICON[k]}" alt="">${b.q.filter(x=>x===k).length?'<em>'+b.q.filter(x=>x===k).length+'</em>':''}<span>${U[k].n}</span><span class="c">${costTxt(U[k].c)}</span></button>`).join('')+b.q.map((k,i)=>`<button class="q" data-c="unq" data-v="${i}" aria-label="Annulla ${U[k].n}"><img src="${ICON[k]}" alt="">${i===0?`<span><i id="qp" style="width:${b.qt/U[k].t*100}%"></i></span>`:''}</button>`).join('')+`<button class="cmd ${b.rep?'hot':''}" data-c="rep">Ripeti<br>${b.rep?'sì':'no'}</button><button class="cmd" data-c="rally">Raduno</button><button class="cmd" data-c="mvb">Sposta</button><button class="cmd" data-c="desel">Chiudi</button>`}
   else{key='b'+b.id+(b.built<1);html=`<div class="info"><b>${d.n}</b><span id="bi">${b.built<1?'In costruzione '+Math.round(b.built*100)+'%':d.d} · ${Math.ceil(b.hp)}/${b.mhp}</span></div><button class="cmd" data-c="mvb">Sposta</button>${b.t!=='hq'?'<button class="cmd" data-c="demo">Demolisci</button>':''}<button class="cmd" data-c="desel">Chiudi</button>`}}
- else{key='m'+BK.map(k=>afford(p,B[k].c)?1:0).join('');html=BK.map(k=>`<button class="card" data-c="build" data-v="${k}" ${afford(p,B[k].c)?'':'disabled'}><img src="${ICON[k]}" alt=""><span>${B[k].n}</span><span class="c">${costTxt(B[k].c)}</span></button>`).join('')}
+ else{key='m'+BK.map(k=>afford(p,B[k].c)?1:0).join('');html=BK.map(k=>`<button class="card" data-c="build" data-v="${k}" ${afford(p,B[k].c)?'':'disabled'}><img src="${ICON[k]}" alt="">${B[k].inc&&k!=='hq'?'<em class="pr">+'+Object.keys(B[k].inc).map(r=>'<i class="'+r+'"></i>').join('')+'</em>':''}<span>${B[k].n}</span><span class="c">${costTxt(B[k].c)}</span></button>`).join('')}
  if(key!==barKey){barKey=key;$('bar').innerHTML=html}
  const b=selB,qp=$('qp'),lp=$('lp'),bi=$('bi'),un=$('un');
  if(b&&qp){if(b.rs)qp.style.width=b.rt/rTime(up(0,b.rs))*100+'%';else if(b.q.length)qp.style.width=Math.min(1,b.qt/U[b.q[0]].t)*100+'%'}
  if(b&&lp&&b.rs)lp.textContent=Math.round(b.rt/rTime(up(0,b.rs))*100)+'%';
  if(b&&bi)bi.textContent=(b.built<1?'In costruzione '+Math.round(b.built*100)+'%':B[b.t].d)+' · '+Math.ceil(b.hp)+'/'+b.mhp;
  if(un)un.textContent=ucount(0)}
+function queueN(v,n){const b=selB,p=P[0];if(!b)return;let k=0;for(let i=0;i<n;i++){if(!canMk(0,v)){if(!k)msg('Massimo '+ENGMAX+' ingegneri');break}if(!afford(p,U[v].c)){if(!k)msg('Risorse insufficienti');break}if(b.q.length>=QMAX){if(!k)msg('Coda piena');break}pay(p,U[v].c);b.q.push(v);k++}
+ if(n>1&&k)msg(k+' × '+U[v].n+' in coda',1);barKey='';renderBar()}
+let lpB=null,lpF=false;
+$('bar').addEventListener('pointerdown',e=>{lpF=false;clearTimeout(lpB);const t=e.target.closest('[data-c="mk"]');if(!t||paused||t.disabled)return;const v=t.dataset.v;lpB=setTimeout(()=>{lpF=true;snd('click');try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}queueN(v,5)},480)});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>$('bar').addEventListener(ev,()=>clearTimeout(lpB)));
+$('bar').addEventListener('contextmenu',e=>e.preventDefault());
 $('bar').addEventListener('click',e=>{const t=e.target.closest('[data-c]');if(!t||paused)return;const c=t.dataset.c,v=t.dataset.v,p=P[0];snd('click');
  if(c==='build'){mode={k:'place',t:v,tx:null,ty:null};sel=[];selB=null}
  else if(c==='cancel')mode={k:null};
- else if(c==='mk'){const b=selB;if(!canMk(0,v))msg('Massimo '+ENGMAX+' ingegneri');else if(b&&afford(p,U[v].c)&&b.q.length<QMAX){pay(p,U[v].c);b.q.push(v)}}
+ else if(c==='mk'){if(lpF){lpF=false;return}queueN(v,e.shiftKey?5:(e.ctrlKey||e.metaKey)?10:1)}
  else if(c==='unq'){const b=selB;if(b){const k=b.q.splice(+v,1)[0];if(k){pay(p,U[k].c,-1);if(+v===0)b.qt=0}}}
  else if(c==='rs'){const b=selB,l=up(0,v);if(b&&!b.rs&&l<RMAX&&afford(p,rCost(v,l))&&!blds.some(x=>x.o===0&&x.rs===v)){pay(p,rCost(v,l));b.rs=v;b.rt=0}}
  else if(c==='unrs'){const b=selB;if(b&&b.rs){pay(p,rCost(b.rs,up(0,b.rs)),-1);b.rs=null;b.rt=0}}
@@ -1001,16 +1012,45 @@ function help(){modal('Come si gioca','',`<div class="tips">
 <div><b>Gruppi</b>Seleziona delle unità e tieni premuto 1, 2 o 3 a destra per salvarle. Poi un tocco le riseleziona, due tocchi ci portano la telecamera.</div>
 <div><b>Giorno e notte</b>Ogni 5 minuti il sole tramonta: di notte le basi si illuminano.</div>
 <div><b>Risorse</b>Pannelli solari per l'energia, estrattori sulle sorgenti blu, pozzi sui giacimenti neri.</div>
-<div><b>Produci</b>Tocca una tua fabbrica, caserma, aeroporto o cantiere e scegli le unità da mettere in coda.</div>
+<div><b>Produci</b>Tocca una tua fabbrica, caserma, aeroporto o cantiere e scegli le unità da mettere in coda. Tieni premuto (o Maiusc+clic) per metterne 5, Ctrl+clic per 10.</div>
 <div><b>Comanda</b>Tocca un'unità (doppio tocco: tutte quelle uguali), oppure i pulsanti in alto (Tutti, Terra, Aria, Mare, Area). Poi tocca il terreno per muoverle o un nemico per attaccarlo.</div>
 <div><b>Vinci</b>Distruggi il quartier generale di ogni bot. Proteggi il tuo con torri, contraerea e mura.</div></div>`,[{t:'Al lavoro!'}])}
 function startMission(i){const m=CAMP[i];cfg={...cfg,pl:m.pl,mode:m.mode,bots:m.bots||1,diff:m.diff,camp:i};if(m.mode===3)cfg.bots=1;newGame()}
-function newGame(){clearSave();WX={k:null,lk:PLW[cfg.pl]||'sabbia',t:0,next:300+R()*150,a:0};MUS.heat=0;SPD=1;$('spd').textContent='×1';$('spd').classList.remove('on');GATES.clear();GRPS.forEach((g,i)=>GRPS[i]=[]);seed=(R()*1e9)|0;genMap();initFow();units=[];blds=[];proj=[];fx=[];beams=[];pings=[];nid=1;time=0;over=false;sel=[];selB=null;mode={k:null};barKey='';lastAlert=-99;
+const TUTS=[
+ {t:'Benvenuto, comandante!',p:'Trascina con un dito per muovere la mappa, usa due dita per avvicinare o allontanare. Tocca Avanti quando sei pronto.'},
+ {t:'Le risorse',p:'In alto ci sono le tue risorse. Giallo = energia: la fanno i Pannelli solari. Blu = acqua: la Pompa va sopra una sorgente blu. Viola = petrolio: il Pozzo va sopra un giacimento nero con l\'anello viola. Toccale per rileggerlo.',hr:1},
+ {t:'Energia',p:'Tocca Pannello solare nella barra in basso, poi tocca la mappa vicino alla base (zona azzurra) e tocca di nuovo per confermare.',b:'pan'},
+ {t:'Acqua',p:'Ora tocca Pompa acqua e mettila sopra una sorgente blu che brilla vicino alla base.',b:'h2o'},
+ {t:'Petrolio',p:'Tocca Pozzo petrolio e mettilo sopra un giacimento nero con l\'anello viola.',b:'oil'},
+ {t:'Il tuo esercito',p:'Costruisci una Caserma. Quando è finita, toccala per addestrare i soldati.',b:'cas'},
+ {t:'Addestra i soldati',p:'Tocca la Caserma, poi Soldato. Tieni premuto il pulsante (o Maiusc+clic) per metterne 5 in coda, Ctrl+clic per 10.',u:1},
+ {t:'Muovi le truppe',p:'Tocca Terra in alto per selezionare le unità di terra, poi tocca un punto della mappa per mandarle lì.',mv:1},
+ {t:'Il Laboratorio',p:'Importantissimo! Nel Laboratorio ricerchi potenziamenti per armi, corazze, aerei, motori, difese, estrazione e radar, con 3 livelli ciascuno. Costruiscilo adesso.',b:'lab'},
+ {t:'Sei pronto!',p:'Poi ci sono la Fabbrica mezzi (carri armati), l\'Aeroporto, il Cantiere navale sulla costa, la Caserma genio (ingegneri), torri, contraerea, mura e cancelli. Ripassa tutto in Pausa, Come si gioca. Buona fortuna!',end:1}];
+const TUT={i:-1,base:0,mv:false};
+const tutCnt=k=>blds.filter(b=>b.o===0&&!b.dead&&b.t===k).length;
+function tutDone(){try{localStorage.setItem('fronteStellare.tut','1')}catch(e){}}
+function tutStep(i){TUT.i=i;if(i<0||i>=TUTS.length){TUT.i=-1;$('tut').classList.remove('on');document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));tutDone();return}
+ const s=TUTS[i];TUT.base=s.b?tutCnt(s.b):s.u?P[0].st.b:0;TUT.mv=false;$('tutK').textContent='Tutorial · '+(i+1)+'/'+TUTS.length;$('tutT').textContent=s.t;$('tutP').textContent=s.p;$('tutN').textContent=s.end?'Fine':'Avanti';$('tut').classList.add('on');
+ if(s.b&&B[s.b]){mode={k:null};sel=[];selB=null;barKey=''}}
+function startTut(){tutStep(0)}
+function tutTick(){if(TUT.i<0)return;const s=TUTS[TUT.i];
+ const ok=s.b?tutCnt(s.b)>TUT.base:s.u?P[0].st.b>TUT.base:s.mv?TUT.mv:false;if(ok){snd('done');msg('Ottimo!',1);tutStep(TUT.i+1);return}
+ document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));let h=[];
+ if(s.hr)h=[...document.querySelectorAll('#res .rp')].slice(0,3);
+ else if(s.b)h=[document.querySelector(mode.k==='place'?'#none':'[data-c="build"][data-v="'+s.b+'"]')];
+ else if(s.u){const c=document.querySelector('[data-c="mk"][data-v="sold"]');h=[c||null];if(!c&&!selB){const cs=blds.find(b=>b.o===0&&b.t==='cas'&&b.built>=1);if(!cs)h=[]}}
+ else if(s.mv)h=[sel.length?null:document.querySelector('#grp [data-g="g"]')];
+ h.forEach(e=>e&&e.classList.add('hl'))}
+$('tutN').onclick=()=>{snd('click');tutStep(TUT.i+1)};
+$('tutS').onclick=()=>{snd('click');tutStep(-1)};
+const tutSeen=()=>{try{return !!localStorage.getItem('fronteStellare.tut')}catch(e){return true}};
+function newGame(){clearSave();TUT.i=-1;$('tut').classList.remove('on');WX={k:null,lk:PLW[cfg.pl]||'sabbia',t:0,next:300+R()*150,a:0};MUS.heat=0;SPD=1;$('spd').textContent='×1';$('spd').classList.remove('on');GATES.clear();GRPS.forEach((g,i)=>GRPS[i]=[]);seed=(R()*1e9)|0;genMap();initFow();units=[];blds=[];proj=[];fx=[];beams=[];pings=[];nid=1;time=0;over=false;sel=[];selB=null;mode={k:null};barKey='';lastAlert=-99;
  const bs=cfg.mode===1?basePos(1):basePos(nb());P=bs.map((b,o)=>({o,res:{e:450,a:180,o:180},alive:true,st:{b:0,l:0,k:0},up:{},ai:o?{t:2+o,thr:DIFF[cfg.diff].thr,wave:0,fail:{}}:null}));
  if(cfg.mode===1){P.push({o:1,res:{e:0,a:0,o:0},alive:true,st:{b:0,l:0,k:0},up:{},ai:null});SV={wave:0,next:[240,180,120][cfg.diff],gap:[110,90,75][cfg.diff],warned:0,rt:15}}else SV=null;
  bs.forEach((b,o)=>{const hq=addB('hq',o,b.x-1,b.y-1,true);for(const k of['sold','sold','sold','jeep']){const p=spawnPos(hq,'g');if(p){const u=addU(k,o,p.x,p.y)}}});
  computeVis();syncFow(true);resize();buildWorld3D();cam.d=VW<900?17:21;const h=bc(blds[0]);cam.x=h.x/T;cam.z=h.y/T+1;clampCam();saveT=3;
- show('game');paused=false;if(cfg.camp!=null){const m=CAMP[cfg.camp];modal('Missione '+(cfg.camp+1)+': '+m.n,m.d,'',[{t:'Inizia'},{t:'Come si gioca',alt:1,f:help}])}else help()}
+ show('game');paused=false;if(!tutSeen()){const m=cfg.camp!=null?CAMP[cfg.camp]:null;modal(m?'Missione '+(cfg.camp+1)+': '+m.n:'Benvenuto!',(m?m.d+' ':'')+'È la tua prima partita: vuoi un tutorial guidato passo passo?','',[{t:'Sì, guidami',f:startTut},{t:'No, so già giocare',alt:1,f:tutDone}])}else if(cfg.camp!=null){const m=CAMP[cfg.camp];modal('Missione '+(cfg.camp+1)+': '+m.n,m.d,'',[{t:'Inizia'},{t:'Come si gioca',alt:1,f:help}])}else help()}
 const SKEY='fronteStellare.save.v1';let saveT=10;
 function loadSave(){try{const v=JSON.parse(localStorage.getItem(SKEY)||'null');return v&&v.v===2&&v.cfg?v:null}catch(e){return null}}
 function clearSave(){try{localStorage.removeItem(SKEY)}catch(e){}}
@@ -1021,7 +1061,7 @@ function saveGame(){if(scr!=='game'||over||!P.length||!terrCv)return;try{const r
   U:units.filter(u=>!u.dead).map(u=>[u.id,u.t,u.o,Math.round(u.x),Math.round(u.y),Math.round(u.hp),Math.round(u.mhp),r2(u.ang),u.order,Math.round(u.gx),Math.round(u.gy),u.kx||0,u.rk||0,u.par||0]),
   G:GRPS,S:SV,X:EXP?btoa(String.fromCharCode.apply(null,EXP)):''};
  localStorage.setItem(SKEY,JSON.stringify(sv))}catch(e){}}
-function resumeGame(sv){GATES.clear();WX={k:null,lk:PLW[(sv.cfg&&sv.cfg.pl)||0]||'sabbia',t:0,next:200+R()*150,a:0};MUS.heat=0;cfg={...cfg,...sv.cfg};seed=sv.seed;genMap();initFow();units=[];blds=[];proj=[];fx=[];beams=[];pings=[];time=sv.time;over=false;sel=[];selB=null;mode={k:null};barKey='';lastAlert=sv.lastAlert??-99;
+function resumeGame(sv){TUT.i=-1;$('tut').classList.remove('on');GATES.clear();WX={k:null,lk:PLW[(sv.cfg&&sv.cfg.pl)||0]||'sabbia',t:0,next:200+R()*150,a:0};MUS.heat=0;cfg={...cfg,...sv.cfg};seed=sv.seed;genMap();initFow();units=[];blds=[];proj=[];fx=[];beams=[];pings=[];time=sv.time;over=false;sel=[];selB=null;mode={k:null};barKey='';lastAlert=sv.lastAlert??-99;
  P=sv.P.map((p,o)=>({o,res:p.res,alive:p.alive,st:p.st,ai:p.ai,up:p.up||{}}));
  for(const a of sv.B){nid=a[0];const b=addB(a[1],a[2],a[3],a[4],a[6]>=1);b.hp=a[5];b.built=a[6];b.q=a[7]||[];b.qt=a[8]||0;b.rally=a[9]||null;b.rs=a[10]||null;b.rt=a[11]||0;b.seen=!b.o||!!a[12];b.rep=!!a[13]}
  for(const a of sv.U){nid=a[0];const u=addU(a[1],a[2],a[3],a[4]);u.hp=a[5];u.mhp=a[6];u.ang=a[7];u.order=a[8]||{k:'idle'};u.gx=a[9];u.gy=a[10];u.kx=a[11]||0;u.rk=a[12]||0;u.par=a[13]||0}
@@ -1047,6 +1087,7 @@ function endGame(win){if(over)return;over=true;clearSave();const s=P[0].st,m=Mat
 $('bCont').onclick=()=>{audioInit();goFS();if(!initGL()){modal('Grafica 3D non disponibile','Non riesco a caricare il motore 3D. Controlla la connessione e ricarica la pagina.','',[{t:'Ok'}]);return}const sv=loadSave();if(sv)resumeGame(sv);else show('setup')};
 $('bPlay').onclick=()=>{audioInit();snd('click');show('setup')};
 $('bBack').onclick=()=>show('title');
+document.querySelectorAll('#res .rp').forEach((el,i)=>el.addEventListener('click',()=>{if(paused)return;snd('click');msg(['Energia (giallo): la producono i Pannelli solari e il Quartier generale','Acqua (blu): Pompa acqua, va sopra una sorgente blu','Petrolio (viola): Pozzo petrolio, va sopra un giacimento nero con l\'anello viola',cfg.mode===3?'Obiettivo della missione: costruisci gli edifici richiesti':'Ondata attuale e tempo alla prossima'][i]||'',1)}));
 $('bRec').onclick=()=>{audioInit();snd('click');modal('Classifica','Le tue 10 partite migliori',recTable(loadRec(),-1),[{t:'Chiudi'}])};
 $('spd').onclick=()=>{if(paused)return;SPD=SPD===1?2:1;$('spd').textContent='×'+SPD;$('spd').classList.toggle('on',SPD===2);snd('click')};
 function canFS(){const d=document.documentElement;return !!(d.requestFullscreen||d.webkitRequestFullscreen)&&(document.fullscreenEnabled||document.webkitFullscreenEnabled)}
@@ -1055,12 +1096,12 @@ function exitFS(){try{(document.exitFullscreen||document.webkitExitFullscreen).c
 const isFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>setTimeout(resize,120)));
 $('bGo').onclick=()=>{audioInit();goFS();if(!initGL()){modal('Grafica 3D non disponibile','Non riesco a caricare il motore 3D. Controlla la connessione e ricarica la pagina.','',[{t:'Ok'}]);return}if(SETM===2)startMission(CSEL);else{cfg.camp=null;cfg.mode=SETM;newGame()}};
-$('pause').onclick=()=>{if(paused)return;modal('Pausa',modeTxt(),'',[{t:'Riprendi'},{t:'Suoni: '+(mute?'spenti':'accesi'),keep:1,f:()=>{mute=!mute;$('mA').children[1].textContent='Suoni: '+(mute?'spenti':'accesi')}},{t:'Musica: '+(MUS.on?'accesa':'spenta'),keep:1,f:()=>{MUS.on=!MUS.on;try{localStorage.setItem('fronteStellare.music',MUS.on?'1':'0')}catch(e){}$('mA').children[2].textContent='Musica: '+(MUS.on?'accesa':'spenta')}},...(canFS()?[{t:isFS()?'Esci da schermo intero':'Schermo intero',alt:1,f:()=>{isFS()?exitFS():goFS()}}]:[]),{t:'Come si gioca',alt:1,f:help},{t:'Abbandona partita',alt:1,f:()=>{clearSave();show('setup')}}])};
+$('pause').onclick=()=>{if(paused)return;modal('Pausa',modeTxt(),'',[{t:'Riprendi'},{t:'Suoni: '+(mute?'spenti':'accesi'),keep:1,f:()=>{mute=!mute;$('mA').children[1].textContent='Suoni: '+(mute?'spenti':'accesi')}},{t:'Musica: '+(MUS.on?'accesa':'spenta'),keep:1,f:()=>{MUS.on=!MUS.on;try{localStorage.setItem('fronteStellare.music',MUS.on?'1':'0')}catch(e){}$('mA').children[2].textContent='Musica: '+(MUS.on?'accesa':'spenta')}},...(canFS()?[{t:isFS()?'Esci da schermo intero':'Schermo intero',alt:1,f:()=>{isFS()?exitFS():goFS()}}]:[]),{t:'Come si gioca',alt:1,f:help},{t:'Tutorial guidato',alt:1,f:startTut},{t:'Abbandona partita',alt:1,f:()=>{clearSave();show('setup')}}])};
 function resize(){DPR=Math.min(devicePixelRatio||1,2);VW=innerWidth;VH=innerHeight;cv.width=VW*DPR;cv.height=VH*DPR;if(RD){RD.setPixelRatio(Math.min(devicePixelRatio||1,1.6));RD.setSize(VW,VH,false);CAM.aspect=VW/VH;CAM.updateProjectionMatrix()}if(P.length)clampCam()}
 addEventListener('resize',()=>{resize();if(scr==='setup')renderSetup()});
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
- if(scr==='game'&&terrCv){if(!paused){const ks=cam.d*.9*dt;if(keys.ArrowLeft||keys.KeyA)cam.x-=ks;if(keys.ArrowRight||keys.KeyD)cam.x+=ks;if(keys.ArrowUp||keys.KeyW)cam.z-=ks;if(keys.ArrowDown||keys.KeyS)cam.z+=ks;clampCam();for(let i=0;i<SPD;i++)update(dt);saveT-=dt;if(saveT<=0){saveT=10;saveGame()}}musTick();draw();hud(dt);miniT-=dt;if(miniT<=0){miniT=.25;drawMini()}}
+ if(scr==='game'&&terrCv){if(!paused){const ks=cam.d*.9*dt;if(keys.ArrowLeft||keys.KeyA)cam.x-=ks;if(keys.ArrowRight||keys.KeyD)cam.x+=ks;if(keys.ArrowUp||keys.KeyW)cam.z-=ks;if(keys.ArrowDown||keys.KeyS)cam.z+=ks;clampCam();for(let i=0;i<SPD;i++)update(dt);saveT-=dt;if(saveT<=0){saveT=10;saveGame()}}musTick();draw();hud(dt);tutTick();miniT-=dt;if(miniT<=0){miniT=.25;drawMini()}}
  requestAnimationFrame(loop)}
 function start(d){if(d&&d.cfg)cfg={...cfg,...d.cfg};resize();makeIcons();document.querySelectorAll('#grp img[data-i]').forEach(i=>i.src=ICON[i.dataset.i]);show('title');requestAnimationFrame(loop)}
 window.claude?.hot?.snapshot(()=>({cfg}));
