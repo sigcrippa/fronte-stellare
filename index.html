@@ -69,7 +69,7 @@ i.e{background:var(--e)}i.a{background:var(--a)}i.o{background:var(--o)}
 #bar{position:absolute;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom) + 90px);padding:6px calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 6px) calc(env(safe-area-inset-left) + 8px);background:linear-gradient(rgba(7,11,26,0),rgba(7,11,26,.92) 22%);display:flex;gap:6px;align-items:stretch;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}
 #bar::-webkit-scrollbar{display:none}
 .card{flex:none;width:100px;height:78px;overflow:hidden;font-size:11px;display:grid;justify-items:center;gap:1px;padding:4px 4px 5px;border-radius:12px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);font-size:12px;line-height:1.15;text-align:center}
-.card img{width:34px;height:34px}
+.card img{width:34px;height:34px}.card{position:relative}.card em{position:absolute;top:3px;right:4px;min-width:20px;padding:1px 5px;border-radius:9px;background:var(--cy);color:#04202a;font-style:normal;font-weight:700;font-size:12px}
 .card .c{font-size:11px;color:#c9d6ff;display:flex;gap:3px;flex-wrap:nowrap!important;flex-wrap:wrap;justify-content:center}
 .card .c i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:2px}
 .card:disabled{opacity:.42}
@@ -311,7 +311,7 @@ const pay=(p,c,m=1)=>{for(const k in c)p.res[k]-=c[k]*m};
 function spawnPos(b,d){const s=b.s;if(d==='a')return bc(b);
  for(let r=1;r<=4;r++)for(let j=-r;j<s+r;j++)for(let i=-r;i<s+r;i++){if(i>-r&&i<s+r-1&&j>-r&&j<s+r-1)continue;const x=b.x+i,y=b.y+j;if(inB(x,y)&&pass(y*MW+x,d))return{x:x*T+T/2+(R()-.5)*8,y:y*T+T/2+(R()-.5)*8}}return null}
 const ucount=o=>units.reduce((a,u)=>a+(u.o===o),0);
-const CAP=[90,70,70,70];
+const CAP=[1e9,70,70,70],QMAX=10;
 
 /* ================= ORDERS ================= */
 function setDest(u,x,y){u.dx=x;u.dy=y;u.rp=1.3;const d=U[u.t].d;if(d==='a'){u.path=[{x,y}];return true}
@@ -774,17 +774,22 @@ function renderBar(){const p=P[0];let key,html='';if(mode.mv&&mode.mv.dead)mode=
   html=`<div class="info"><b>${sel.length} unità selezionate</b>Tocca il terreno per muoverle, un nemico per attaccarlo</div><button class="cmd hot" data-c="amove">Attacca zona</button><button class="cmd" data-c="stop">Ferma</button><button class="cmd" data-c="home">Ritirata</button><button class="cmd" data-c="desel">Deseleziona</button>`}
  else if(selB&&selB.o===0){const b=selB,d=B[b.t];
   if(d.lab&&b.built>=1){const busy=k=>blds.some(x=>x.o===0&&!x.dead&&x.rs===k),cur=b.rs,pr=cur?b.rt/rTime(up(0,cur)):0;
-   key='L'+b.id+(cur||'')+(pr*40|0)+RK.map(k=>up(0,k)+(afford(p,rCost(k,up(0,k)))?'1':'0')+(busy(k)?'b':'')).join('');
-   html=`<div class="info"><b>${d.n}</b>${cur?`Ricerca: ${RS[cur].n} ${LV[up(0,cur)]} · ${Math.round(pr*100)}%`:'Scegli un potenziamento.<br>Ognuno ha 3 livelli.'}</div>`+(cur?`<button class="q" data-c="unrs" aria-label="Annulla ricerca"><img src="${ICON[RS[cur].ic]}" alt=""><span><i style="width:${pr*100}%"></i></span></button>`:'')+RK.map(k=>{const l=up(0,k),mx=l>=RMAX;return`<button class="card rs" data-c="rs" data-v="${k}" ${!mx&&!cur&&!busy(k)&&afford(p,rCost(k,l))?'':'disabled'}><span><b>${RS[k].n}</b> ${mx?'MAX':LV[l]}</span><small>${RS[k].d}</small><span class="c">${mx?'Completata':costTxt(rCost(k,l))}</span></button>`}).join('')+`<button class="cmd" data-c="mvb">Sposta</button><button class="cmd" data-c="desel">Chiudi</button>`}
-  else if(d.mk&&b.built>=1){key='f'+b.id+b.q.join()+(b.qt*5|0)+d.mk.map(k=>afford(p,U[k].c)?1:0).join('')+(ucount(0)>=CAP[0])+engN(0);
-   html=`<div class="info"><b>${d.n}</b>Coda ${b.q.length}/6 · unità ${ucount(0)}/${CAP[0]}${d.mk.includes('ing')?'<br>Ingegneri '+engN(0)+'/'+ENGMAX:''}</div>`+d.mk.map(k=>`<button class="card" data-c="mk" data-v="${k}" ${afford(p,U[k].c)&&b.q.length<6&&canMk(0,k)?'':'disabled'}><img src="${ICON[k]}" alt=""><span>${U[k].n}</span><span class="c">${costTxt(U[k].c)}</span></button>`).join('')+b.q.map((k,i)=>`<button class="q" data-c="unq" data-v="${i}" aria-label="Annulla ${U[k].n}"><img src="${ICON[k]}" alt="">${i===0?`<span><i style="width:${b.qt/U[k].t*100}%"></i></span>`:''}</button>`).join('')+`<button class="cmd" data-c="rally">Raduno</button><button class="cmd" data-c="mvb">Sposta</button><button class="cmd" data-c="desel">Chiudi</button>`}
-  else{key='b'+b.id+(b.built*20|0)+(b.hp|0);html=`<div class="info"><b>${d.n}</b>${b.built<1?'In costruzione '+Math.round(b.built*100)+'%':d.d} · ${Math.ceil(b.hp)}/${b.mhp}</div><button class="cmd" data-c="mvb">Sposta</button>${b.t!=='hq'?'<button class="cmd" data-c="demo">Demolisci</button>':''}<button class="cmd" data-c="desel">Chiudi</button>`}}
+   key='L'+b.id+(cur||'')+RK.map(k=>up(0,k)+(afford(p,rCost(k,up(0,k)))?'1':'0')+(busy(k)?'b':'')).join('');
+   html=`<div class="info"><b>${d.n}</b>${cur?`Ricerca: ${RS[cur].n} ${LV[up(0,cur)]} · <span id="lp">${Math.round(pr*100)}%</span>`:'Scegli un potenziamento.<br>Ognuno ha 3 livelli.'}</div>`+(cur?`<button class="q" data-c="unrs" aria-label="Annulla ricerca"><img src="${ICON[RS[cur].ic]}" alt=""><span><i id="qp" style="width:${pr*100}%"></i></span></button>`:'')+RK.map(k=>{const l=up(0,k),mx=l>=RMAX;return`<button class="card rs" data-c="rs" data-v="${k}" ${!mx&&!cur&&!busy(k)&&afford(p,rCost(k,l))?'':'disabled'}><span><b>${RS[k].n}</b> ${mx?'MAX':LV[l]}</span><small>${RS[k].d}</small><span class="c">${mx?'Completata':costTxt(rCost(k,l))}</span></button>`}).join('')+`<button class="cmd" data-c="mvb">Sposta</button><button class="cmd" data-c="desel">Chiudi</button>`}
+  else if(d.mk&&b.built>=1){key='f'+b.id+b.q.join()+d.mk.map(k=>afford(p,U[k].c)?1:0).join('')+(ucount(0)>=CAP[0])+engN(0);
+   html=`<div class="info"><b>${d.n}</b>Coda ${b.q.length}/${QMAX} · unità <span id="un">${ucount(0)}</span>${d.mk.includes('ing')?'<br>Ingegneri '+engN(0)+'/'+ENGMAX:''}</div>`+d.mk.map(k=>`<button class="card" data-c="mk" data-v="${k}" ${afford(p,U[k].c)&&b.q.length<QMAX&&canMk(0,k)?'':'disabled'}><img src="${ICON[k]}" alt="">${b.q.filter(x=>x===k).length?'<em>'+b.q.filter(x=>x===k).length+'</em>':''}<span>${U[k].n}</span><span class="c">${costTxt(U[k].c)}</span></button>`).join('')+b.q.map((k,i)=>`<button class="q" data-c="unq" data-v="${i}" aria-label="Annulla ${U[k].n}"><img src="${ICON[k]}" alt="">${i===0?`<span><i id="qp" style="width:${b.qt/U[k].t*100}%"></i></span>`:''}</button>`).join('')+`<button class="cmd" data-c="rally">Raduno</button><button class="cmd" data-c="mvb">Sposta</button><button class="cmd" data-c="desel">Chiudi</button>`}
+  else{key='b'+b.id+(b.built<1);html=`<div class="info"><b>${d.n}</b><span id="bi">${b.built<1?'In costruzione '+Math.round(b.built*100)+'%':d.d} · ${Math.ceil(b.hp)}/${b.mhp}</span></div><button class="cmd" data-c="mvb">Sposta</button>${b.t!=='hq'?'<button class="cmd" data-c="demo">Demolisci</button>':''}<button class="cmd" data-c="desel">Chiudi</button>`}}
  else{key='m'+BK.map(k=>afford(p,B[k].c)?1:0).join('');html=BK.map(k=>`<button class="card" data-c="build" data-v="${k}" ${afford(p,B[k].c)?'':'disabled'}><img src="${ICON[k]}" alt=""><span>${B[k].n}</span><span class="c">${costTxt(B[k].c)}</span></button>`).join('')}
- if(key!==barKey){barKey=key;$('bar').innerHTML=html}}
+ if(key!==barKey){barKey=key;$('bar').innerHTML=html}
+ const b=selB,qp=$('qp'),lp=$('lp'),bi=$('bi'),un=$('un');
+ if(b&&qp){if(b.rs)qp.style.width=b.rt/rTime(up(0,b.rs))*100+'%';else if(b.q.length)qp.style.width=Math.min(1,b.qt/U[b.q[0]].t)*100+'%'}
+ if(b&&lp&&b.rs)lp.textContent=Math.round(b.rt/rTime(up(0,b.rs))*100)+'%';
+ if(b&&bi)bi.textContent=(b.built<1?'In costruzione '+Math.round(b.built*100)+'%':B[b.t].d)+' · '+Math.ceil(b.hp)+'/'+b.mhp;
+ if(un)un.textContent=ucount(0)}
 $('bar').addEventListener('click',e=>{const t=e.target.closest('[data-c]');if(!t||paused)return;const c=t.dataset.c,v=t.dataset.v,p=P[0];snd('click');
  if(c==='build'){mode={k:'place',t:v,tx:null,ty:null};sel=[];selB=null}
  else if(c==='cancel')mode={k:null};
- else if(c==='mk'){const b=selB;if(!canMk(0,v))msg('Massimo '+ENGMAX+' ingegneri');else if(b&&afford(p,U[v].c)&&b.q.length<6){pay(p,U[v].c);b.q.push(v)}}
+ else if(c==='mk'){const b=selB;if(!canMk(0,v))msg('Massimo '+ENGMAX+' ingegneri');else if(b&&afford(p,U[v].c)&&b.q.length<QMAX){pay(p,U[v].c);b.q.push(v)}}
  else if(c==='unq'){const b=selB;if(b){const k=b.q.splice(+v,1)[0];if(k){pay(p,U[k].c,-1);if(+v===0)b.qt=0}}}
  else if(c==='rs'){const b=selB,l=up(0,v);if(b&&!b.rs&&l<RMAX&&afford(p,rCost(v,l))&&!blds.some(x=>x.o===0&&x.rs===v)){pay(p,rCost(v,l));b.rs=v;b.rt=0}}
  else if(c==='unrs'){const b=selB;if(b&&b.rs){pay(p,rCost(b.rs,up(0,b.rs)),-1);b.rs=null;b.rt=0}}
