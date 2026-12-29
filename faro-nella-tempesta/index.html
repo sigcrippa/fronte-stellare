@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Faro nella Tempesta">
+<meta name="theme-color" content="#070d14">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<title>Faro nella Tempesta</title>
+<meta name="claude:search" content="Gioco 3D realistico in italiano: sei il guardiano di un faro e di notte ruoti il fascio di luce per guidare le navi in porto, lontano dagli scogli. Si sceglie tra otto fari veri, sei italiani e due nel mondo, ognuno con cinque notti sempre più tempestose e una notte infinita. Mare, pioggia, fulmini, sirena da nebbia, razzi, potenziamenti e stelle. Si gioca in orizzontale.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#eef3f4;--dim:#a9bac2;--lamp:#ffd98a;--glass:rgba(8,17,25,.66);--line:rgba(190,215,225,.22);--ok:#6fd8a0;--warn:#ffc04d;--bad:#ff5b4a;
+--l:max(14px,env(safe-area-inset-left));--r:max(14px,env(safe-area-inset-right));--t:max(10px,env(safe-area-inset-top));--b:max(12px,env(safe-area-inset-bottom))}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#070d14;color:var(--ink);font:500 16px/1.3 "Barlow Condensed","Arial Narrow",Arial,sans-serif;touch-action:none}
+canvas{display:block}
+#c,#ov{position:fixed;inset:0;width:100%;height:100%}#ov{pointer-events:none;z-index:2}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
+.b{min-height:44px;padding:0 16px;border-radius:6px;background:var(--glass);border:1px solid var(--line);font-weight:600;font-size:17px}
+.b:active{transform:translateY(1px)}
+.b.go{background:var(--lamp);color:#1d1503;border-color:var(--lamp);font-weight:700;font-size:20px;min-height:52px;padding:0 24px}
+.b:disabled{opacity:.4;cursor:default}
+.hide{display:none!important}
+/* menu */
+#menu{position:fixed;inset:0;z-index:5;pointer-events:none;background:linear-gradient(90deg,rgba(5,10,16,.72),rgba(5,10,16,0) 42%,rgba(5,10,16,0) 58%,rgba(5,10,16,.72))}
+#menu>*{position:absolute;pointer-events:auto}
+#brand{left:var(--l);top:var(--t);font-weight:600;font-size:17px;color:var(--lamp);pointer-events:none}
+#tools{right:var(--r);top:var(--t);display:flex;gap:8px;align-items:center;font-weight:600}
+#info{left:var(--l);top:calc(var(--t) + 40px);width:min(330px,36vw);pointer-events:none}
+#info h1{margin:0;font-size:clamp(32px,8.6vh,52px);line-height:1;font-weight:700;text-wrap:balance}
+#info .pl{color:var(--lamp);font-size:18px;margin:4px 0 8px}
+#info p{margin:0;color:#d3dee2;font-size:16.5px;line-height:1.32}
+#nights{right:var(--r);top:calc(var(--t) + 56px);width:min(270px,34vw);display:grid;gap:5px}
+.n{display:flex;align-items:center;gap:8px;min-height:36px;padding:2px 11px;border-radius:6px;background:var(--glass);border:1px solid var(--line);text-align:left;font-size:17px;font-weight:600}
+.n span{flex:1}.n.sel{background:rgba(255,217,138,.2);border-color:var(--lamp)}.n:disabled{opacity:.42}
+.st{letter-spacing:1px;color:#5d707b;font-size:15px}.st b{color:var(--lamp);font-weight:500}
+#play{right:var(--r);bottom:calc(var(--b) + 58px);width:min(270px,34vw)}
+#strip{left:var(--l);right:var(--r);bottom:var(--b);display:flex;gap:6px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}
+#strip::-webkit-scrollbar{display:none}
+#strip button{flex:1 0 auto;min-height:46px;padding:0 13px;border-radius:6px;background:var(--glass);border:1px solid var(--line);font-size:16px;font-weight:600;white-space:nowrap}
+#strip button.sel{background:var(--lamp);color:#1d1503;border-color:var(--lamp)}
+/* gioco */
+#hud{position:fixed;inset:0;z-index:4;pointer-events:none}
+#hud>*{position:absolute}#hud button{pointer-events:auto}
+#stat{left:var(--l);top:var(--t);display:flex;gap:16px;text-shadow:0 1px 5px #000}
+#stat div{font-size:14px;color:var(--dim)}#stat b{display:block;font-size:23px;line-height:1.05;color:var(--ink);font-weight:700}
+#pause{right:var(--r);top:var(--t);width:46px;padding:0}
+#eye{right:calc(var(--r) + 54px);top:var(--t);font-size:15px}
+#say{left:50%;top:calc(var(--t) + 2px);transform:translateX(-50%);width:min(440px,46vw);text-align:center;font-size:18px;font-weight:600;line-height:1.2;text-shadow:0 1px 6px #000,0 0 14px #000;transition:opacity .35s;opacity:0}
+#say.on{opacity:1}#say.bad{color:#ff9a8c}#say.ok{color:#a5f0c5}
+#radar{left:var(--l);bottom:var(--b);width:118px;height:118px}
+#acts{right:var(--r);bottom:var(--b);display:flex;gap:10px;align-items:flex-end}
+.a{position:relative;width:74px;height:74px;border-radius:50%;background:var(--glass);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;font-weight:600;line-height:1.1;gap:2px}
+.a svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.a.big{width:98px;height:98px;font-size:16px;border-color:var(--lamp);color:var(--lamp)}.a.big svg{width:34px;height:34px}
+.a.on{background:var(--lamp);color:#1d1503}.a.off{opacity:.45}
+.a i{position:absolute;inset:-4px;border-radius:50%;--p:1;background:conic-gradient(var(--lamp) calc(var(--p)*360deg),transparent 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));pointer-events:none}
+#black{left:50%;top:56%;transform:translate(-50%,-50%);width:250px;min-height:78px;background:var(--bad);border-color:#fff;color:#fff;font-size:20px;line-height:1.15}
+/* finestre */
+#dlg{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(3,7,11,.6);padding:10px max(16px,env(safe-area-inset-left))}
+#box{width:min(620px,100%);max-height:96vh;overflow:auto;touch-action:pan-y;background:#0d1a24;border:1px solid var(--line);border-radius:10px;padding:16px 20px}
+#box h2{margin:0 0 6px;font-size:30px;line-height:1.05}#box p{margin:6px 0;font-size:17.5px;color:#d3dee2}
+#box .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#box ul{margin:8px 0;padding-left:20px;font-size:17px;color:#d3dee2}#box li{margin:4px 0}
+.stars{font-size:46px;line-height:1;color:#33454f;letter-spacing:6px}.stars b{color:var(--lamp);font-weight:500}
+.up{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.up div{flex:1}.up b{font-size:18px}.up small{display:block;font-size:15px;color:var(--dim)}
+.pips{display:inline-flex;gap:3px;margin-left:8px;vertical-align:middle}.pips i{width:12px;height:5px;background:#33454f}.pips i.f{background:var(--lamp)}
+#load,#rot{position:fixed;inset:0;z-index:50;background:#070d14;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;font-size:19px;padding:24px}
+#load b,#rot b{font-size:38px;line-height:1.05}
+#rot{z-index:60;display:none}#rot svg{width:84px;stroke:var(--lamp);fill:none;stroke-width:2;animation:ro 2.4s ease-in-out infinite}
+@keyframes ro{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
+@media(orientation:portrait) and (max-width:820px){#rot{display:flex}}
+@media(max-height:400px){#info p{font-size:15px}#info .pl{font-size:16px;margin:2px 0 5px}.n{min-height:32px;font-size:16px}#nights{top:calc(var(--t) + 50px);gap:4px}#play{min-height:42px;bottom:calc(var(--b) + 52px)}#radar{width:104px;height:104px}}
+@media(max-height:372px){#nights{bottom:calc(var(--b) + 100px);display:flex;flex-direction:column;gap:3px}.n{flex:1 1 0;min-height:0;font-size:15px;padding:0 10px}.st{font-size:13px}#box{padding:10px 16px}#box h2{font-size:25px}#box p,#box ul{font-size:15.5px;margin:4px 0}#box li{margin:2px 0}#box .row{margin-top:8px}}
+@media(prefers-reduced-motion:reduce){#rot svg{animation:none}}
+</style>
+</head>
+<body>
+<div id="load"><b>Faro nella Tempesta</b><span id="loadT">Preparo il mare…</span></div>
+<canvas id="c"></canvas><canvas id="ov"></canvas>
+<div id="menu" class="hide">
+  <div id="brand">Faro nella Tempesta</div>
+  <div id="tools"><span id="mTot"></span><button class="b" id="bUp">Officina</button><button class="b" id="bHow">Come si gioca</button><button class="b" id="bSet">Opzioni</button></div>
+  <div id="info"></div><div id="nights"></div>
+  <button class="b go" id="play">Accendi il faro</button>
+  <div id="strip"></div>
+</div>
+<div id="hud" class="hide">
+  <div id="stat"><div><b id="hS">0</b>in salvo</div><div><b id="hW">0/3</b>naufragi</div><div><b id="hC">0</b>corone</div></div>
+  <div id="say" role="status"></div>
+  <button class="b" id="eye">Vista</button>
+  <button class="b" id="pause" aria-label="Pausa">II</button>
+  <canvas id="radar"></canvas>
+  <button class="b hide" id="black">Lampada spenta!<br>Tocca per riavviare</button>
+  <div id="acts">
+    <button class="a" id="aR"><svg viewBox="0 0 24 24"><path d="M12 21V9M9 12l3-9 3 9zM5 7l2 1M19 7l-2 1M6 3l1.5 2M18 3l-1.500 2"/></svg><span id="aRn">Razzo</span></button>
+    <button class="a" id="aH"><i></i><svg viewBox="0 0 24 24"><path d="M3 10v4h4l7 5V5l-7 5zM17 9a4 4 0 010 6M19.500 6.500a8 8 0 010 11"/></svg>Sirena</button>
+    <button class="a big" id="aF"><i></i><svg viewBox="0 0 24 24"><path d="M4 9v6l3-1V10zM8 10l13-5M8 12h13M8 14l13 5"/></svg>Concentra</button>
+  </div>
+</div>
+<div id="dlg" class="hide"><div id="box" role="dialog"></div></div>
+<div id="rot"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 19h2"/></svg><b>Ruota il telefono</b>Il faro si governa in orizzontale</div>
+<script>
+// Three.js r128: prima la copia del repository, poi il CDN
+function loadThree(cb){const go=(u,e)=>{const s=document.createElement('script');s.src=u;s.onload=()=>window.THREE?cb():e();s.onerror=e;document.head.appendChild(s)};
+go('../three.min.js',()=>go('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',()=>{document.getElementById('loadT').textContent='Non riesco a caricare il motore 3D. Controlla la connessione e ricarica.'}))}
+</script>
+<script src="gioco.js"></script>
+</body>
+</html>
