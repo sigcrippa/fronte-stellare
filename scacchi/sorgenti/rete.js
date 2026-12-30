@@ -1,7 +1,7 @@
 // Collegamento 1 contro 1: due telefoni si scambiano lo stato cifrato attraverso server di messaggistica pubblici (MQTT su WebSocket).
 const te=new TextEncoder,td=new TextDecoder;
 const locale=['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).get('server');
-export const SERVER=locale?[locale]:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+export const SERVER=locale?[locale]:['wss://mqtt.eclipseprojects.io/mqtt','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 const str=s=>{const b=te.encode(s);return[b.length>>8,b.length&255,...b]};
 const pack=(h,body)=>{let n=body.length;const l=[];do{let d=n%128;n=Math.floor(n/128);if(n)d|=128;l.push(d)}while(n);const o=new Uint8Array(1+l.length+body.length);o[0]=h;o.set(l,1);o.set(body,1+l.length);return o};
 class Filo{
