@@ -31,7 +31,7 @@ const MAC={
  gen:{n:'Chirurgia generale',p:32000,kw:15,fe:5200,te:11},ort:{n:'Ortopedia',p:56000,kw:25,fe:7400,te:12},car:{n:'Cardiochirurgia',p:95000,kw:35,fe:11500,te:14},neu:{n:'Neurochirurgia',p:125000,kw:30,fe:14500,te:15},rob:{n:'Chirurgia robotica',p:190000,kw:40,fe:19500,te:14},
  ang:{n:'Angiografo',p:115000,kw:100,fe:8800,te:9}};
 const ACC={ini:{n:'Iniettore di mezzo di contrasto',p:16000,b:.25},pen:{n:'Pensili e sala integrata',p:38000,b:.25},pol:{n:'Poligrafo',p:28000,b:.35}};
-const EST={amb:{n:'Ambulanze',p:26000,li:15,st:160,d:'Portano pazienti al pronto soccorso.'},par:{n:'Parcheggio',p:16000,li:9,st:20,q:5,d:'Più visitatori riescono ad arrivare.'},gia:{n:'Giardino',p:14000,li:13,st:15,q:7,d:'Verde e panchine per chi aspetta.'},eli:{n:'Eliporto',p:260000,li:21,st:300,d:'Elisoccorso per i traumi più gravi.'}};
+const EST={amb:{n:'Ambulanze',p:26000,li:15,st:160,d:'Portano pazienti al pronto soccorso.'},par:{n:'Parcheggio',p:16000,li:9,st:20,q:5,d:'Sosta a pagamento. Se lo potenzi diventa un silos.'},gia:{n:'Giardino',p:14000,li:13,st:15,q:7,d:'Verde e panchine per chi aspetta.'},eli:{n:'Eliporto',p:260000,li:21,st:300,d:'Elisoccorso per i traumi più gravi.'}};
 /* i consigli della dott.ssa Camilla: t = tipo (r reparto, m macchina, c curati, e esterno, p piano, a moduli) */
 const STORIA=[
  {t:'r',k:'acc',s:'Benvenuto! Partiamo dalle basi: ai pazienti serve qualcuno che li accolga. Costruisci l’accettazione.',e:4000},
@@ -56,3 +56,9 @@ const STORIA=[
  {t:'r',k:'ti',s:'Per i casi più seri serve la terapia intensiva.',e:50000},
  {t:'c',n:400,s:'Siamo un ospedale vero. Portiamo a 400 i pazienti curati.',e:80000},
  {t:'e',k:'eli',s:'Ultimo sogno: l’eliporto. Da quel giorno arriveranno pazienti da tutta la regione.',e:100000}];
+
+/* reparti uguali e vicini: il muro in mezzo sparisce e diventano uno solo, piu' veloce */
+const UNISCI={acc:'Grande accettazione',att:'Grande sala d’attesa',deg:'Reparto di degenza',rec:'Grande recovery',men:'Grande mensa',ps:'Grande pronto soccorso',ti:'Grande terapia intensiva',lab:'Grande laboratorio',amb:'Poliambulatorio',far:'Grande farmacia',ing:'Grande ingegneria clinica'};
+/* il parcheggio: posti, prezzo per arrivarci, arrivi in piu' */
+const SILOS=[null,{n:'Parcheggio',po:10,ar:1.12},{n:'Silos a due piani',po:26,p:65000,ar:1.2},{n:'Silos a quattro piani',po:42,p:160000,ar:1.3}];
+const SOSTA=[{n:'Gratis',e:0,ar:1.06,q:3},{n:'Normale',e:120,ar:1,q:0},{n:'Cara',e:240,ar:.88,q:-4}];
