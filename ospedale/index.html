@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Ospedale</title>
+<meta name="claude:search" content="Gioco 3D gestionale in italiano per telefono in orizzontale: si costruisce un ospedale partendo da poche stanze. Accettazione, radiologia con TAC e risonanza, sala operatoria con specialità a scelta, gas medicali, ingegneria clinica, pronto soccorso, ambulanze ed eliporto. La direzione sanitaria gira a fare audit e consiglia cosa costruire. Genere: simulazione, costruzione, gestionale semplice.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#123a3c">
+<meta name="apple-mobile-web-app-title" content="Ospedale"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-512.png"><link rel="manifest" href="manifest.json">
+<style>
+@font-face{font-family:Sansita;font-weight:800;font-display:swap;src:url(sansita-latin-800.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:500;font-display:swap;src:url(figtree-latin-500.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:700;font-display:swap;src:url(figtree-latin-700.woff2) format("woff2")}
+:root{--ink:#f3f8f6;--so:#d3e2de;--vet:#103436e0;--bo:#ffffff22;--ro:#d8453b;--or:#ffc44d;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:#123a3c}
+body{color:var(--ink);color-scheme:dark;font:500 14px/1.35 Figtree,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+button{font:inherit;color:inherit;border:0;padding:0;background:none;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+h1,h2{font-family:Sansita,Figtree,sans-serif;font-weight:800;line-height:1;margin:0}b{font-weight:700}p{margin:0}small{font-size:12.5px}
+#sta{position:fixed;left:0;top:0;transform-origin:0 0;overflow:hidden;width:100%;height:100%}
+#sta.gir{--sl:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-left,0px)}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.ve{background:var(--vet);box-shadow:inset 0 0 0 1px var(--bo),0 6px 20px #0003;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:18px;height:18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="menu">
+<div id="sta"><canvas id="c" aria-label="L’ospedale"></canvas><div id="seg"></div>
+<style>
+#menu{display:none;position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0c2c2ee8,#0c2c2e80 28%,#0c2c2e00 50%)}.menu #menu{display:block}
+#menu>div{position:absolute;left:calc(28px + var(--sl));top:0;bottom:0;width:250px;display:flex;flex-direction:column;justify-content:center;gap:12px}#menu h1{font-size:50px}#menu p{color:var(--so)}#menu .vai{pointer-events:auto}
+.vai{height:48px;border-radius:24px;background:var(--ro);box-shadow:inset 0 1px 0 #fff4,0 6px 18px #0005;font-weight:700;font-size:17px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#fff}.vai small{font-weight:500}
+.menu .hud{display:none!important}
+#cap{position:absolute;left:calc(12px + var(--sl));top:calc(10px + var(--st));display:flex;gap:8px;align-items:center}.to{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700}
+#so2{height:34px;border-radius:17px;padding:0 13px;display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}#qua{width:44px;height:6px;border-radius:3px;background:linear-gradient(90deg,#46d08a var(--q,50%),#ffffff2e 0)}
+#mis{position:absolute;left:calc(12px + var(--sl));bottom:calc(12px + var(--sb));height:44px;border-radius:22px;padding:3px 15px 3px 3px;display:flex;align-items:center;gap:9px;font-weight:700;font-size:13.5px}#mis img{width:38px;height:38px;border-radius:50%;object-fit:cover}
+#bet{position:absolute;left:calc(12px + var(--sl));bottom:calc(64px + var(--sb));width:min(330px,60%);border-radius:20px;padding:9px 14px 10px 9px;display:flex;gap:11px;text-align:left;align-items:flex-start;transition:opacity .25s,transform .25s}#bet img{width:58px;height:58px;border-radius:16px;object-fit:cover;flex:none}#bet b{display:block;font-size:14.5px}#bet i{display:block;font-style:normal;font-weight:700;color:var(--or);font-size:13px;margin-top:2px}.giu{opacity:0;transform:translateY(8px);pointer-events:none}
+#avv{position:absolute;left:50%;translate:-50% 0;top:calc(12px + var(--st));border-radius:18px;padding:7px 17px 8px;text-align:center;transition:opacity .3s,transform .3s;pointer-events:none}#avv b{display:block;font-size:15px}#avv small{color:var(--so)}
+#cst{position:absolute;right:calc(14px + var(--sr));bottom:calc(12px + var(--sb));height:48px}#cst svg{width:20px;height:20px}
+#pia{position:absolute;right:calc(14px + var(--sr));top:calc(10px + var(--st));border-radius:22px;padding:3px;display:grid}#pia button{width:40px;height:40px;border-radius:50%;font-weight:700;display:grid;place-items:center}#pia .s{background:#fff;color:#123a3c}
+#pos{position:absolute;left:50%;translate:-50% 0;bottom:calc(12px + var(--sb));border-radius:24px;padding:4px 4px 4px 18px;display:flex;align-items:center;gap:14px;white-space:nowrap}#pos button{height:40px;border-radius:20px;padding:0 16px;background:#ffffff22;font-weight:700}.posa #cst,.posa #mis,.posa #bet{display:none}
+.et{position:absolute;left:0;top:0;border-radius:17px;height:34px;padding:0 11px;display:flex;align-items:center;gap:5px;font-weight:700;font-size:13px;white-space:nowrap;box-shadow:0 3px 10px #0005}.et svg{width:16px;height:16px;stroke-width:2.6}.ro{background:var(--ro);color:#fff}.or,.am{background:var(--or);color:#3a2600}.ve2{background:#2fb87a;color:#fff}.no2{height:22px;font-size:12px;padding:0 9px;background:#1f3350d9;color:#fff}
+.bo{position:absolute;left:0;top:0;font-weight:700;font-size:14px;color:#fff;text-shadow:0 1px 3px #0a3a22,0 0 2px #0a3a22;pointer-events:none;white-space:nowrap}.bo.no{color:#ffd0c8;text-shadow:0 1px 3px #5a1208,0 0 2px #5a1208}
+</style>
+<div id="menu"><div><h1>Ospedale</h1><p>Parti da una stanza. Arriva all’eliporto.</p><button class="vai" id="gio"><span>Inizia</span><small></small></button></div></div>
+<div class="hud" id="cap"><button id="men" class="to ve" aria-label="Menu"><svg viewBox="0 0 20 20"><path d="M4 6h12M4 10h12M4 14h12"/></svg></button><div id="so2" class="ve"><span id="sol">0 €</span><i id="qua" role="img" aria-label="Qualità"></i></div><button id="ve2" class="to ve" aria-label="Velocità">1×</button></div>
+<div id="pia" class="hud ve" hidden></div><button id="mis" class="hud ve"></button><button id="bet" class="hud ve giu"></button><div id="avv" class="hud ve giu" role="status"></div><button id="cst" class="hud vai"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg>Costruisci</button><div id="pos" class="hud ve" hidden><span></span><button id="ann">Annulla</button></div>
+<style>
+.xx{width:44px;height:44px;margin:-6px -8px -6px 0;display:grid;place-items:center;border-radius:50%;flex:none}
+#cos{position:absolute;left:calc(10px + var(--sl));right:calc(10px + var(--sr));bottom:calc(10px + var(--sb));border-radius:24px;padding:9px 12px 12px;animation:su .22s}@keyframes su{from{opacity:0;transform:translateY(18px)}}#cos header{display:flex;align-items:center;gap:6px;margin-bottom:7px}
+.tab,.riga{display:flex;overflow:auto;scrollbar-width:none;touch-action:pan-x}.gir .tab,.gir .riga{touch-action:pan-y}.tab::-webkit-scrollbar,.riga::-webkit-scrollbar,.cor::-webkit-scrollbar{display:none}.tab{flex:1;gap:3px}.tab button{height:36px;padding:0 13px;border-radius:18px;font-weight:700;font-size:13.5px;color:var(--so);flex:none}.tab .s{background:#fff;color:#123a3c}
+.riga{gap:8px}.ca{flex:none;width:150px;border-radius:17px;background:#ffffff14;padding:5px 5px 8px;text-align:left;display:flex;flex-direction:column}.ca img,.pia{width:100%;height:84px;object-fit:cover;border-radius:13px;display:block}.pia{display:grid;place-items:center;background:#2c5a5c;font:800 40px Sansita}.ca b{font-size:14px;line-height:1.15;margin:6px 5px 1px}.ca small{line-height:1.25;color:var(--so);margin:0 5px 4px}.ca>span:last-child{margin:auto 5px 0;font-weight:700;color:var(--or);font-size:14px;display:flex;justify-content:space-between}.ca .no,.mac .no{color:#ff9c8c!important}.ca i{font-style:normal;color:var(--ink);background:#ffffff26;border-radius:9px;padding:0 7px;font-size:12px}.ca.ch img,.ca.ch .pia{filter:grayscale(1) brightness(.5)}.ca.su{box-shadow:inset 0 0 0 2px var(--or)}
+#pan{position:absolute;right:calc(10px + var(--sr));top:calc(10px + var(--st));bottom:calc(10px + var(--sb));width:min(330px,48%);border-radius:24px;padding:14px 15px;display:flex;flex-direction:column;gap:9px;animation:ap .22s}@keyframes ap{from{opacity:0;transform:translateX(18px)}}#pan header{display:flex;justify-content:space-between;align-items:center;gap:8px}#pan h2{font-size:21px}
+.cor{overflow:auto;flex:1;scrollbar-width:none;touch-action:pan-y;display:flex;flex-direction:column;gap:8px}.gir .cor{touch-action:pan-x}.cor>*{flex:none}.gr{width:100%;height:120px;object-fit:cover;border-radius:15px}.cor p{color:var(--so)}.ri{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:26px}.ri span{color:var(--so)}.ri button{height:40px;border-radius:20px;padding:0 15px;background:#ffffff1f;font-weight:700}.us{width:90px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--or) var(--q),#ffffff2e 0)}
+.az{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border-radius:16px;background:#2f8f86;padding:8px 14px;min-height:48px;font-weight:700}.az small{display:block;font-weight:500}.az b{white-space:nowrap}
+.mac{display:grid;grid-template-columns:1fr 1fr;gap:7px}.mac button{border-radius:15px;background:#ffffff14;padding:4px 4px 8px;text-align:left}.mac img{width:100%;height:76px;object-fit:cover;border-radius:12px;display:block}.mac b,.mac small,.mac span{display:block;margin:3px 5px 0;line-height:1.2}.mac b{font-size:13.5px}.mac small{color:var(--so);font-size:12px}.mac span{color:var(--or);font-weight:700}.dem{height:44px;color:#ffb3a6;font-weight:700;font-size:13px}
+#velo{position:absolute;inset:0;background:#123a3c;display:grid;place-items:center;transition:opacity .6s;text-align:center;z-index:20}#velo h1{font-size:34px;margin-bottom:10px}#velo p{color:var(--so)}
+</style>
+<div id="cos" class="hud ve" hidden></div><div id="pan" class="hud ve" hidden></div>
+<div id="velo"><div><h1>Ospedale</h1><p>Accendo le luci in corsia…</p></div></div></div>
+<script src="three.min.js"></script><script src="base.js"></script><script src="dati.js"></script><script src="nucleo.js"></script><script src="stanze.js"></script><script src="edificio.js"></script><script src="gioco.js"></script>
+</body></html>
