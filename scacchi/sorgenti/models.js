@@ -3,6 +3,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {dragoPezzo,PELLI} from './draghi.js';
 import {elfico,scenaElfi} from './elfi.js';
+import {reale,scenaReale} from './reale.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 export class B{
   constructor(){this.l=[]}
@@ -195,7 +196,7 @@ const robot={
   b.add(box(.2,.19,.2,.045),M.body,{p:[0,1.12,.02]}).add(box(.17,.05,.03,.015),M.black,{p:[0,1.14,.118]}).add(box(.13,.022,.02,.008),M.glow,{p:[0,1.14,.132]}).add(box(.12,.04,.05,.01),M.metal,{p:[0,1.055,.11]});
   b.add(box(.24,.045,.24,.015),M.trim,{p:[0,1.23,.02]});for(const x of[-1,1])for(const z of[-1,1])b.add(cone(.032,.15,4),M.trim,{p:[x*.095,1.32,.02+z*.095]});b.add(box(.036,.24,.036,.008),M.metal,{p:[0,1.37,.02]}).add(box(.14,.036,.036,.008),M.metal,{p:[0,1.4,.02]}).add(oct(.034),M.glow,{p:[0,1.4,.03]})}
 };
-export const REGNI={oscuro,elfico,abissi,robot};
+export const REGNI={reale,oscuro,elfico,abissi,robot};
 export function pezzi(t){const R=REGNI[t],o={};for(const c of'wb')for(const k of'prnbqk'){const b=new B;R[k](b,R.pal[c],c);o[c+k]=b.build()}return o}
 /* ───────── oggetti di scena per le catture ───────── */
 export function oggetti(t){const o={};let b;
@@ -215,5 +216,5 @@ export function oggetti(t){const o={};let b;
  if(t==='robot'){
   b=new B;b.add(cyl(.035,.035,.2,12),['#e8e6e0',.4,.3]).add(cone(.035,.09,12),['#ff4b2b',.3,.4],{p:[0,.145,0]}).add(cyl(.03,.02,.03,10),['#ffcf6b',0,.4,5],{p:[0,-.115,0]});for(let i=0;i<4;i++)b.add(box(.012,.07,.05,.003),['#ff4b2b',.3,.4],{p:[sin(i*PI/2)*.045,-.08,cos(i*PI/2)*.045],r:[0,i*PI/2,0]});o.missile=b.build();
   b=new B;b.add(sph(.08,14,10),['#ffb347',0,.4,5]);o.palla=b.build()}
- if(t==='elfico')scenaElfi(o);
+ if(t==='elfico')scenaElfi(o);if(t==='reale')scenaReale(o);
  return o}

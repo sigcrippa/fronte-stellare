@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {B,sph,cyl,cone,box,tor,oct,ico,lathe,tap,dome,REGNI,cloak} from './models.js';
 import {materiale,U} from './mat.js';
+import {mondoReale} from './reale.js';
 const {sin,cos,PI,random}=Math;
 const rnd=s=>()=>{s=(s*16807)%2147483647;return s/2147483647};
 export const M={
@@ -10,6 +11,9 @@ export const M={
  elfico:{nome:'Bosco Elfico',fog:['#3f8a6e',.013],cielo:['#1b5f70','#6fbf98','#ffe9a0'],sole:[-.5,.34,-.8],soleC:'#fff3c4',luce:['#ffe6a8',3.5,[-6,8,-3]],riemp:['#6fd8c8',.9,[6,5,6]],emi:['#a8e6c8','#1f4a2c',1.2],env:.42,esp:.84,
   chiaro:['#d9cda9',.05,.5],scuro:['#17624a',.1,.5],cornice:['#5b3f27',.1,.55],bordo:['#f0c455',.95,.25],lett:['#ffe9a8',.4,.4,.5],rimW:['#fff2c0',.1],rimB:['#ff7ae8',.28],
   mossa:'#ffe27a',presa:'#ff4f8a',ultima:'#b8ff9a',bloom:[.2,.35,1.15]},
+ reale:{nome:'Regno Reale',fog:['#b9cbd6',.0085],cielo:['#3a72b4','#8fb8d8','#e6e2d2'],sole:[-.62,.42,-.62],soleC:'#fff2d6',luce:['#ffeccb',3.5,[-6,8,-1.5]],riemp:['#a9c8ee',.75,[6,5,6]],emi:['#b6d0ea','#4c5a30',1.15],env:.5,esp:.82,
+  chiaro:['#c99a5f',0,.45],scuro:['#5a3018',0,.45],cornice:['#3a2014',0,.45],bordo:['#c9a04e',.95,.3],lett:['#e6c98a',.5,.4,.12],rimW:['#fff2dc',.04],rimB:['#c8d8f0',.13],
+  mossa:'#ffe08a',presa:'#ff4a32',ultima:'#ffd98a',bloom:[.14,.3,1.2]},
  abissi:{nome:'Abissi',fog:['#0a5f86',.032],cielo:['#5fd8e8','#0f6f92','#04304a'],sole:[.1,.95,-.3],soleC:'#d8fff6',luce:['#d4f6ff',2.5,[4,8,-3]],riemp:['#ff9a8a',.8,[-6,4,5]],emi:['#5fd0e6','#0d3a48',1.5],env:.42,esp:.95,
   chiaro:['#d6bd8e',.05,.55],scuro:['#125a80',.1,.5],cornice:['#6d5a48',.1,.55],bordo:['#f0bd4e',.95,.25],lett:['#5a3b22',0,.6],rimW:['#fff0d0',.12],rimB:['#38d8ff',.3],
   mossa:'#ffe07a',presa:'#ff5a7a',ultima:'#8affe0',bloom:[.2,.35,1.15]},
@@ -19,7 +23,7 @@ export const M={
 };
 function cielo(d,t){
   return new T.Mesh(new T.SphereGeometry(90,40,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,
-   uniforms:{a:{value:new T.Color(d.cielo[0])},b:{value:new T.Color(d.cielo[1])},c:{value:new T.Color(d.cielo[2])},s:{value:new T.Vector3(...d.sole).normalize()},sc:{value:new T.Color(d.soleC)},uT:U.t,k:{value:{oscuro:0,abissi:1,robot:2,elfico:3}[t]}},
+   uniforms:{a:{value:new T.Color(d.cielo[0])},b:{value:new T.Color(d.cielo[1])},c:{value:new T.Color(d.cielo[2])},s:{value:new T.Vector3(...d.sole).normalize()},sc:{value:new T.Color(d.soleC)},uT:U.t,k:{value:{oscuro:0,abissi:1,robot:2,elfico:3,reale:4}[t]}},
    vertexShader:'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
    fragmentShader:`varying vec3 v;uniform vec3 a,b,c,s,sc;uniform float uT,k;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
@@ -31,7 +35,7 @@ if(k<.5){vec2 q=d.xz/(abs(y)+.12);float st=h(floor(q*70.));vec2 fq=fract(q*70.)-
  float disc=smoothstep(.9885,.9895,sd);float cr=fb(d.xy*22.);col=mix(col,sc*(1.25+.5*cr),disc);col+=sc*(pow(sd,60.)*.5+pow(sd,9.)*.16);
  float cl=fb(q*.9+vec2(uT*.012,0.));col=mix(col,mix(vec3(.13,.08,.2),sc*.55,pow(sd,8.)),smoothstep(.42,.75,cl)*.75*smoothstep(0.,.25,y)*(1.-disc*.6));}
 else if(k<1.5){col+=sc*pow(sd,4.)*.55;float r=n(vec2(atan(d.x,d.z)*9.,uT*.15))*n(vec2(atan(d.x,d.z)*23.,-uT*.1));col+=sc*r*smoothstep(-.1,.7,y)*.35;}
-else{float disc=smoothstep(.992,.9945,sd);col+=sc*(disc*2.2+pow(sd,90.)*.9+pow(sd,7.)*.38);vec2 q=d.xz/(abs(y)+.16);float cl=fb(q*vec2(.7,1.7)+vec2(uT*.008,0.));col=mix(col,mix(k>2.5?vec3(.86,.97,.88):vec3(.98,.62,.5),vec3(1.,.95,.82),pow(sd,3.)),smoothstep(.45,.72,cl)*.7*smoothstep(.02,.2,y));}
+else{float disc=smoothstep(.992,.9945,sd);col+=sc*(disc*2.2+pow(sd,90.)*.9+pow(sd,7.)*.38);vec2 q=d.xz/(abs(y)+.16);float cl=fb(q*vec2(.7,1.7)+vec2(uT*.008,0.));col=mix(col,mix(k>3.5?vec3(.93,.95,.98):k>2.5?vec3(.86,.97,.88):vec3(.98,.62,.5),vec3(1.,.95,.82),pow(sd,3.)),smoothstep(.45,.72,cl)*.7*smoothstep(.02,.2,y));}
 gl_FragColor=vec4(col,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
@@ -45,6 +49,7 @@ function scacchiera(d,t){
   b.add(box(9.9,.5,9.9,.12),d.cornice,{p:[0,-.5,0]});
   for(const x of[-1,1])for(const z of[-1,1]){const p=[x*f,.02,z*f];
    if(t==='oscuro')b.add(cyl(.27,.32,.12,8),d.bordo,{p:[p[0],.05,p[2]]}).add(sph(.17,14,10),['#e2d8c0',0,.6],{p:[p[0],.24,p[2]]}).add(cone(.09,.34,8),['#ff9a3a',0,.4,4.5],{p:[p[0],.5,p[2]],sw:.35}).add(sph(.04,8,6),d.cornice,{p:[p[0]-.06,.25,p[2]+z*.15]}).add(sph(.04,8,6),d.cornice,{p:[p[0]+.06,.25,p[2]+z*.15]});
+   if(t==='reale')b.add(box(.62,.3,.62,.03),d.cornice,{p:[p[0],-.09,p[2]]}).add(lathe([[.2,.05],[.21,.09],[.13,.13],[.09,.2],[.15,.3],[.17,.36],[.1,.43],[.05,.46],[.075,.5],[.05,.55],[0,.57]],24),d.bordo,{p:[p[0],0,p[2]]});
    if(t==='elfico'){b.add(cyl(.22,.3,.12,8),d.bordo,{p:[p[0],.05,p[2]]}).add(oct(.15),['#c8ffb0',0,.3,1.7],{p:[p[0],.38,p[2]],s:[1,1.7,1]});b.ring(4,a=>b.add(tap([[p[0]+sin(a)*.2,.08,p[2]+cos(a)*.2],[p[0]+sin(a+.5)*.24,.32,p[2]+cos(a+.5)*.24],[p[0]+sin(a+1.2)*.07,.68,p[2]+cos(a+1.2)*.07]],[.03,.01],12,6),d.bordo))}
    if(t==='abissi')b.add(cyl(.24,.3,.12,20),d.bordo,{p:[p[0],.05,p[2]]}).add(sph(.2,20,14),['#fff6ea',.15,.12],{p:[p[0],.28,p[2]]});
    if(t==='robot')b.add(cyl(.24,.3,.14,6),d.bordo,{p:[p[0],.06,p[2]]}).add(cyl(.13,.16,.2,12),['#2b3138',.8,.3],{p:[p[0],.2,p[2]]}).add(cyl(.09,.09,.1,12),['#35c8ff',0,.3,3],{p:[p[0],.34,p[2]]})}
@@ -71,12 +76,14 @@ function semina(g,mat,t,R){const ray=new T.Raycaster,ter=g.children.find(m=>m.ge
   const sparge=(b,n,r0,r1,cols,s0,s1,su=0,inc=0)=>{const m=new T.InstancedMesh(b.build(),mat,n),o=new T.Object3D,c=new T.Color;for(let i=0;i<n;i++){const a=R()*PI*2,r=r0+(r1-r0)*Math.pow(R(),.75),x=sin(a)*r,z=cos(a)*r,s=s0+(s1-s0)*R()*R();o.position.set(x,alt(x,z)+su*s,z);o.rotation.set((R()-.5)*inc,R()*6.28,(R()-.5)*inc);o.scale.set(s,s*(.7+R()*.6),s);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,c.set(cols[Math.floor(R()*cols.length)]).multiplyScalar(.8+R()*.4))}m.receiveShadow=true;m.frustumCulled=false;g.add(m)};
   const ciuffo=(h,w,n,sw)=>{const b=new B;for(let i=0;i<n;i++){const a=i/n*6.28,l=.35+.3*(i%3);b.add(new T.ConeGeometry(w,h,3,2),['#ffffff',0,.85],{p:[sin(a)*.09,h*.45,cos(a)*.09],r:[cos(a)*l,a,-sin(a)*l],s:[1,1,.35],sw:y=>Math.max(0,y)*sw})}return b},sasso=()=>new B().add(ico(1,1),['#ffffff',0,.88],{s:[1,.6,.85]});
   if(t==='elfico'){sparge(ciuffo(.42,.03,7,.5),2600,8.5,24,['#4f9a35','#6fb544','#2f7a35','#8cc24e'],.7,1.7);sparge(sasso(),260,8.4,20,['#9aa088','#7f8a72'],.05,.22,.1,1)}
+  if(t==='reale'){sparge(ciuffo(.3,.02,7,.4),3000,8.6,23,['#6d8a3a','#8a9a4a','#557030','#9aa04e'],.6,1.35);sparge(sasso(),240,8.4,20,['#a39a88','#8a8272'],.04,.2,.1,1);const b=new B;b.add(cyl(.006,.008,.3,4),['#7a9a4a',0,.8],{p:[0,.15,0],sw:.1});for(let i=0;i<6;i++)b.add(sph(1,6,4),['#ffffff',0,.7],{p:[sin(i*1.05)*.035,.31,cos(i*1.05)*.035],s:[.026,.01,.026],sw:.2});sparge(b,420,8.8,20,['#ffffff','#f2d24a','#d9504a','#b79ae0'],.7,1.3)}
   if(t==='oscuro'){sparge(ciuffo(.34,.022,5,.35),1100,10,24,['#3a3150','#4c4166','#2b2540'],.7,1.8);sparge(sasso(),700,9.4,22,['#5a5268','#443c56','#6d6378'],.05,.26,.1,1)}
   if(t==='abissi'){sparge(sasso(),900,6.4,22,['#b9a98a','#7e8f88','#d8c8a4','#5c7f86'],.04,.2,.1,1);sparge(ciuffo(.6,.03,6,.9),700,8,24,['#2f9a6a','#1f7a62','#a8b84a'],.6,1.7)}
   if(t==='robot'){sparge(sasso(),1100,8,24,['#b8683c','#9a4f2e','#d08a55','#7a4a38'],.04,.24,.1,1);const b=new B;b.add(cyl(.09,.09,.04,6),['#ffffff',.8,.5]).add(cyl(.05,.05,.12,8),['#ffffff',.8,.5],{p:[0,.05,0]});sparge(b,160,8.2,18,['#8a8f96','#a0603c'],.7,1.8,.02,2)}}
 /* ───── scenari ───── */
 const nebbia=(g,col,k=1)=>{const nb=new T.Mesh(new T.RingGeometry(5.2,34,60,8),new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:U.t,c:{value:new T.Color(col)}},vertexShader:'varying vec2 v;void main(){v=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec2 v;uniform float uT;uniform vec3 c;float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}void main(){float r=length(v);float f=n(v*.35+uT*.12)*.6+n(v*.9-uT*.1)*.4;gl_FragColor=vec4(c*.55,smoothstep(.35,.85,f)*.5*${k.toFixed(2)}*smoothstep(8.,11.,r)*smoothstep(34.,20.,r));}`}));nb.rotation.x=-PI/2;nb.position.y=-.55;g.add(nb);};
 const SC={
+ reale:(...a)=>mondoReale({terreno,intorno,smooth,nebbia})(...a),
  elfico(g,anim,mat,R){
   const h=(x,z)=>{const r=Math.hypot(x,z);return -.8+.1*sin(x*1.1)*sin(z*.9)*smooth(8,12,r)+smooth(14,42,r)*(4+3*sin(x*.19)*cos(z*.16))};
   g.add(new T.Mesh(terreno((c,x,y,z)=>{const r=Math.hypot(x,z);c.set('#3f7a2e').lerp(new T.Color('#1d4a2a'),.5+.5*sin(x*1.4+sin(z*1.1)*2)*sin(z*1.7));if(r<8.8)c.lerp(new T.Color('#8a9a5a'),.4)},h),mat));
@@ -170,7 +177,7 @@ const SC={
   return{amb:'polvere'}}
 };
 export function mondo(t,ren){
-  const d=M[t],g=new T.Group,anim=[],ST={oscuro:0,elfico:1,abissi:2,robot:3}[t],mat=materiale({ns:1.6,tipo:2,stile:ST}),sky=cielo(d,t);g.add(sky);
+  const d=M[t],g=new T.Group,anim=[],ST={oscuro:0,elfico:1,abissi:2,robot:3,reale:4}[t],mat=materiale({ns:1.6,tipo:2,stile:ST}),sky=cielo(d,t);g.add(sky);
   const mb=materiale({ns:2.2,tipo:1,stile:ST,glo:.7}),bd=new T.Mesh(scacchiera(d,t),mb);bd.receiveShadow=true;bd.castShadow=true;const inf=SC[t](g,anim,mat,rnd(77));
   g.children.forEach(m=>{if(m.material===mat)m.receiveShadow=true});g.add(bd,lettere(d));
   // luce d'ambiente ricavata dal cielo
