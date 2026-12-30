@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Il Treno che Semina</title>
+<meta name="claude:search" content="Gioco 3D per telefono in orizzontale, in italiano e senza pubblicità: si guida un treno in una valle deserta tracciando la strada con il dito, e dietro i vagoni nascono foreste, oasi, laghi ghiacciati, campi di girasoli e altri mondi. L'ordine dei vagoni pioggia, semi, sole e neve decide che cosa cresce. Tre valli, venti mondi, cinque treni. Genere: rompicapo rilassante, trenini, giardinaggio.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Treno che Semina"><meta name="theme-color" content="#20352f">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-512.png"><link rel="manifest" href="manifest.json">
+<style>
+@font-face{font-family:Sansita;font-weight:800;font-display:swap;src:url(sansita-latin-800.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:500;font-display:swap;src:url(figtree-latin-500.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:700;font-display:swap;src:url(figtree-latin-700.woff2) format("woff2")}
+:root{--ink:#fbf1dc;--vet:#17292acc;--bordo:#ffedc624;--oro:#ffc44d;--ros:#e2502f;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:#20352f}
+body{color:var(--ink);color-scheme:dark;font:500 14px/1.35 Figtree,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+button{font:inherit;color:inherit;border:0;padding:0;background:none;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:2px solid var(--oro);outline-offset:2px}
+h1,h2,.san{font-family:Sansita,Figtree,sans-serif;font-weight:800;line-height:1;margin:0}b{font-weight:700}p{margin:0}
+#sta{position:fixed;left:0;top:0;transform-origin:0 0;overflow:hidden;width:100%;height:100%}
+#sta.gir{--sl:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-left,0px)}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.ve{background:var(--vet);box-shadow:inset 0 0 0 1px var(--bordo),0 6px 20px #0004;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.to{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}.to svg{width:20px;height:20px}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="sta"><canvas id="c" aria-label="La valle con il treno"></canvas>
+<style>
+#menu{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#10201ed0,#10201e70 27%,#10201e00 48%);transition:opacity .4s}
+#menu>div{position:absolute;left:calc(26px + var(--sl));top:0;bottom:0;width:236px;display:flex;flex-direction:column;justify-content:center;gap:7px;pointer-events:none}#menu button{pointer-events:auto}
+#menu h1{font-size:46px;line-height:.9;color:#fff3d8;text-shadow:0 2px 0 #8a3a1c,0 8px 24px #0008;margin-bottom:9px}#menu h1 small{display:block;font-size:21px;line-height:1.1}
+.vai{height:46px;border-radius:23px;background:linear-gradient(#f0693f,#d94a26);box-shadow:inset 0 1px 0 #fff5,0 6px 18px #0006;font-weight:700;font-size:17px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#fff}.vai small{font-size:12.5px;font-weight:500}
+.ri{display:grid;grid-template-columns:1fr 1fr;gap:7px}.ri button{height:44px;border-radius:22px;font-weight:700;font-size:13.5px;display:flex;align-items:center;gap:8px;padding:0 13px}.ri svg{width:17px;height:17px;flex:none;color:var(--oro)}
+#mon{position:absolute;right:calc(16px + var(--sr));top:calc(14px + var(--st));height:30px;border-radius:15px;padding:0 12px 0 7px;display:flex;align-items:center;gap:6px;font-weight:700;transition:opacity .4s;pointer-events:none}.mo{display:inline-block;width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a0,#f2ae2e 60%,#b87413);vertical-align:-3px;box-shadow:inset 0 0 0 1.5px #fff5;flex:none}
+</style>
+<div id="menu" hidden><div><h1><small>Il Treno</small>che Semina</h1><button class="vai" id="gio"><span>Parti</span><small></small></button><div class="ri"><button class="ve" data-p="valli"><svg viewBox="0 0 20 20"><path d="m2 16 5-9 4 6 2-3 5 6Z"/></svg>Valli</button><button class="ve" data-p="treni"><svg viewBox="0 0 20 20"><path d="M3 13V6h6v4h7a2 2 0 0 1 2 2v1ZM13 10V6"/><circle cx="6" cy="15.5" r="1.8"/><circle cx="14" cy="15.5" r="1.8"/></svg>Treni</button><button class="ve" data-p="album"><svg viewBox="0 0 20 20"><path d="M3 4h6l1 1 1-1h6v12h-6l-1 1-1-1H3ZM10 5v12"/></svg>Album</button><button class="ve" data-p="opz"><svg viewBox="0 0 20 20"><path d="M3 6h7m4 0h3M3 14h3m4 0h7"/><circle cx="12" cy="6" r="2"/><circle cx="8" cy="14" r="2"/></svg>Opzioni</button></div></div></div>
+<div id="mon" class="ve" hidden><i class="mo"></i><span>0</span></div>
+<style>
+#hud .to{position:absolute}#cas{left:calc(12px + var(--sl));top:calc(10px + var(--st))}#sem{right:calc(14px + var(--sr));bottom:calc(12px + var(--sb))}#sem.no{color:#fff7;}#sem.no::after{content:"";position:absolute;width:26px;height:2px;background:var(--ros);rotate:-45deg}
+#com{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(8px + var(--sb));height:48px;border-radius:24px;padding:3px 12px 7px;display:flex;gap:2px;align-items:center;overflow:hidden}#com img{width:44px;height:38px;object-fit:cover;border-radius:12px}#com i{position:absolute;left:14px;right:14px;bottom:4px;height:3px;border-radius:2px;background:#ffffff26;overflow:hidden}#com i::after{content:"";position:absolute;inset:0;width:var(--q);background:var(--k,#7fd0ee);border-radius:2px}
+.seg{position:absolute;left:0;top:0;width:46px;height:46px;border-radius:50%;padding:4px;background:conic-gradient(var(--oro) var(--a),#17292ab0 0);box-shadow:0 4px 14px #0006;will-change:transform}.seg img{display:block;width:38px;height:38px;border-radius:50%}.seg svg{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;fill:var(--oro);stroke:none;transform:rotate(var(--r)) translateY(-32px)}.seg.vic svg{display:none}
+#car{position:absolute;left:calc(66px + var(--sl));top:calc(10px + var(--st));max-width:300px;border-radius:18px;padding:8px 14px 9px 8px;display:flex;gap:10px;align-items:center;text-align:left;transition:opacity .3s,transform .3s}#car img{width:42px;height:42px;border-radius:50%;flex:none}#car .aiu{display:block;color:var(--oro);font-weight:700;font-size:13px;margin-top:1px}
+#car.giu,#avv.giu{opacity:0;transform:translateY(-8px);pointer-events:none}
+#avv{position:absolute;left:50%;translate:-50% 0;top:calc(12px + var(--st));border-radius:20px;padding:6px 16px 6px 7px;display:flex;gap:10px;align-items:center;transition:opacity .3s,transform .3s;pointer-events:none;max-width:340px}#avv img{width:46px;height:46px;border-radius:50%}#avv b{display:block;font-size:16px;line-height:1.15}#avv small{font-size:12.5px;color:#fbf1dcc8}
+#ist{position:absolute;left:0;right:0;bottom:calc(68px + var(--sb));text-align:center;font-weight:700;text-shadow:0 1px 5px #000b;pointer-events:none;transition:opacity .5s}
+body.gio #mon{right:auto;left:calc(66px + var(--sl));top:calc(17px + var(--st))}
+</style>
+<div id="hud" hidden><button id="cas" class="to ve" aria-label="Menu"><svg viewBox="0 0 20 20"><path d="M4 6h12M4 10h12M4 14h12"/></svg></button><div id="segn"></div><button id="car" class="ve giu"></button><div id="avv" class="ve giu" role="status"></div><p id="ist"></p><button id="com" class="ve" aria-label="Cambia i vagoni"></button><button id="sem" class="to ve" aria-label="Accendi o spegni la semina"><svg viewBox="0 0 20 20"><path d="M10 18V9M10 11C5 11 4 8 4 5c4 0 6 2 6 6Zm0-2c0-4 2-6 6-6 0 4-2 6-6 6Z"/></svg></button></div>
+<style>
+.pan{position:absolute;right:calc(12px + var(--sr));top:calc(12px + var(--st));bottom:calc(12px + var(--sb));width:min(430px,60%);border-radius:24px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;animation:ap .25s}@keyframes ap{from{opacity:0;transform:translateX(20px)}}
+.pan>header{display:flex;align-items:center;justify-content:space-between;gap:10px}.pan h2{font-size:23px}.xx{width:44px;height:44px;margin:-6px -8px -6px 0;display:grid;place-items:center;border-radius:50%}.xx svg{width:17px;height:17px;stroke-width:2.6}
+.cor{overflow:auto;flex:1;touch-action:pan-y;scrollbar-width:none;margin:0 -4px;padding:0 4px}.gir .cor{touch-action:pan-x}.cor::-webkit-scrollbar{display:none}
+.alb{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px;text-align:center;font-size:12px;line-height:1.15}.alb img{width:58px;height:58px;border-radius:50%;display:block;margin:0 auto 4px}.alb .no img{filter:brightness(.16) saturate(.4)}.alb .no{color:#fbf1dc8f}.fo{display:flex;gap:3px;justify-content:center;margin-top:4px}.fo i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.val{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:8px 14px 8px 8px;border-radius:18px;background:#ffedc612;margin-bottom:8px;min-height:62px}.val:disabled{opacity:.45}.val img{width:50px;height:50px;border-radius:50%}.val b{display:block;font-size:15.5px}.val small{font-size:12.5px}.val span{flex:1}.val.s{box-shadow:inset 0 0 0 1.5px var(--oro)}
+.opz{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:50px;border-bottom:1px solid var(--bordo)}.opz button{height:44px;padding:0 16px;border-radius:22px;background:#ffedc61c;font-weight:700}
+#gar{position:absolute;left:0;right:0;bottom:0;padding:0 calc(16px + var(--sr)) calc(12px + var(--sb)) calc(16px + var(--sl));display:flex;align-items:flex-end;justify-content:space-between;gap:14px;pointer-events:none}#gar>*{pointer-events:auto}#gar .sch{border-radius:22px;padding:11px 16px;width:min(330px,60%)}#gar h2{font-size:22px;margin-bottom:3px}#gar .ba{display:grid;grid-template-columns:auto 1fr;gap:3px 9px;font-size:12px;align-items:center;margin-top:7px}#gar .ba i{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--oro) var(--q),#ffffff22 0)}
+#gar .fr{position:absolute;bottom:42%;}#gar .vai{min-width:138px;justify-content:center}#gar .vai:disabled{background:#3a4a48;color:#fff9;box-shadow:none}
+.tre{display:flex;gap:6px;justify-content:center;margin-bottom:8px}.tre button{width:44px;height:44px;border-radius:50%;padding:2px}.tre img{width:40px;height:40px;border-radius:50%;display:block}.tre .s{box-shadow:0 0 0 2px var(--oro)}.tre .ch img{filter:brightness(.55)}
+#cmp{position:absolute;left:50%;translate:-50% 0;bottom:calc(10px + var(--sb));border-radius:26px;padding:10px 14px 12px;width:min(480px,calc(100% - 30px));animation:su .22s}@keyframes su{from{opacity:0;transform:translateY(20px)}}
+#cmp .r1{display:flex;align-items:center;gap:6px}#cmp .loco{width:62px;height:50px;object-fit:cover;border-radius:14px}.slo{overflow:hidden;grid-template:100%/100%;place-items:center!important;flex:none;width:72px;height:52px;border-radius:15px;background:#ffedc614;box-shadow:inset 0 0 0 1.5px #ffedc638;display:grid;place-items:center;font-size:12px;color:#fbf1dc99;touch-action:none}.slo img,.pal img{width:100%;height:100%;object-fit:cover;border-radius:15px;pointer-events:none}.slo.qui{box-shadow:inset 0 0 0 2px var(--oro)}
+#esi{flex:1;display:flex;align-items:center;gap:8px;font-size:12.5px;line-height:1.2;padding-left:8px}#esi img{width:46px;height:46px;border-radius:50%;flex:none}#esi .ig{filter:brightness(.16)}#esi b{display:block;font-size:14px}
+#cmp .r2{display:flex;gap:7px;margin-top:9px;align-items:flex-end}.pal{width:70px;touch-action:none;font-size:12px;font-weight:700;text-align:center}.pal span{display:block;height:46px;border-radius:15px;overflow:hidden;margin-bottom:2px}#cmp .vai{margin-left:auto;height:44px}
+#fan{position:absolute;left:0;top:0;width:70px;height:48px;margin:-30px -35px;pointer-events:none;border-radius:15px;box-shadow:0 8px 20px #0008;z-index:9;object-fit:cover}
+#fin{position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(400px,80%);border-radius:26px;padding:20px;text-align:center;display:grid;gap:10px;justify-items:center}#fin h2{font-size:28px}
+#velo{position:absolute;inset:0;background:#142421;display:grid;place-items:center;transition:opacity .7s;text-align:center;z-index:20}#velo h1{font-size:30px;margin-bottom:14px}#velo div>i{display:block;width:170px;height:4px;border-radius:2px;background:#ffffff22;margin:auto;overflow:hidden}#velo div>i::after{content:"";display:block;height:100%;width:var(--q,8%);background:var(--oro);transition:width .3s}#velo p{margin-top:12px;font-size:13px;color:#fbf1dcb0}
+</style>
+<div id="gar" hidden></div><div id="pan" class="pan ve" hidden></div><div id="cmp" class="ve" hidden></div><div id="fin" class="ve" hidden></div>
+<div id="velo"><div><h1>Il Treno che Semina</h1><i></i><p>Scaldo la caldaia…</p></div></div></div>
+<script src="three.min.js"></script><script src="base.js"></script><script src="dati.js"></script><script src="mondo.js"></script><script src="treno.js"></script><script src="gioco.js"></script>
+</body></html>
