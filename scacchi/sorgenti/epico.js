@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {U,materiale} from './mat.js';
-import {dragoGrande,PELLI,NOMEDRAGO} from './draghi.js';
+import {dragoGrande,FORMA,PELLI,NOMEDRAGO} from './draghi.js';
 import {E} from './catture.js';
 const {sin,cos,PI,random}=Math,V=(x,y,z)=>new T.Vector3(x,y,z);
 export const COLPI={
@@ -33,9 +33,15 @@ export async function epico(x,tema,tipo,nomePezzo,corsa){const{a,v,S,D,fx,an,w,s
   try{await corsa();fx.guarda?.()}finally{fx.guarda=null;fx.scuro=0;ru.visible=co.visible=false;fineCinema()}await w(.12)}
 /* ───── SCACCO MATTO: arriva il drago del regno ───── */
 const geo={};
-export async function apocalisse({sc,re,vince,tema,pz,fx,an,w,su,cn,cAz,rim}){attrezzi(sc);const pelle=PELLI[tema][vince],[c1,c2,fum]=FUOCO[tema],K=re.position.clone(),key=tema+vince,cg=pelle.glow[0];geo[key]??=dragoGrande(pelle);
-  const g=new T.Group,mt=[],mk=q=>{const m=materiale({ns:3,rim:cg,rimF:.4,sq:q===geo[key].corpo?6.5:0});mt.push(m);const o=new T.Mesh(q,m);o.castShadow=true;g.add(o);return o},corpo=mk(geo[key].corpo),as=mk(geo[key].as),ad=mk(geo[key].ad);as.position.set(-.3,.34,.55);ad.position.set(.3,.34,.55);g.scale.setScalar(.001);sc.add(g);
-  let fase=0,batt=5.5,amp=.62;fx.volo=dt=>{fase+=dt*batt;const f=sin(fase)*amp+.12;ad.rotation.z=f;as.rotation.z=-f;ad.rotation.y=.12*cos(fase);as.rotation.y=-.12*cos(fase);corpo.position.y=ad.position.y-.34};
+/* ogni drago ha il suo soffio: fuoco, vento di foglie, getto d'acqua e fulmini, raggio al plasma */
+function fiato(fx,tema,p,b,c1,c2,cg,su,t){const d=b.clone().sub(p),L=d.length();d.normalize();const v=L/.45,V3=[d.x*v,d.y*v,d.z*v];
+ if(tema==='oscuro')return fx.soffio(p,b,c1,c2,14);
+ if(tema==='elfico'){fx.soffio(p,b,c1,c2,6);const f=['#8be36a','#d8ff7a','#ffd86b','#ffb0dc'];for(let i=0;i<9;i++){const a=t*40+i*2.1,l=V(cos(a),sin(a),0).multiplyScalar(.25+.1*(i%3));fx.em(1,{p:p.clone().add(l),c:f[i%4],s:.17,s2:.13,l:.55,k:3,add:.35,v:V3,vr:1.5,drag:.25})}if(random()<.4)fx.anello(b.clone().setY(.1),c2,1.8,.5);return}
+ if(tema==='abissi'){for(let i=0;i<7;i++){const a=t*46+i*.9,l=V(cos(a),sin(a),0).multiplyScalar(.16);fx.em(1,{p:p.clone().add(l),c:'#4ac4f0',c2,s:.24,s2:.65,l:.5,k:4,a:.38,v:V3,vr:.6,drag:.2})}fx.em(6,{p,sp:.12,c:'#eaffff',s:.13,l:.6,k:1,v:V3,vr:1.6,drag:.3});if(random()<.5){fx.fulmine(p,b.clone().add(V((random()-.5)*.8,random()*.8,(random()-.5)*.8)),'#8af0ff',.03,.1);su('scossa',.7+random()*.6)}return}
+ fx.raggio(p,b,cg,.075+.03*random(),.05);fx.raggio(p,b,c2,.15+.04*random(),.04,false);for(let i=0;i<3;i++){const q=p.clone().lerp(b,random());fx.em(1,{p:q,sp:.2,c:cg,s:.12,l:.35,k:3,vr:1.6})}fx.em(9,{p:b,sp:.1,c:'#fff0c0',c2,s:.08,l:.7,k:3,g:7,v:[0,3,0],vr:4.2})}
+export async function apocalisse({sc,re,vince,tema,pz,fx,an,w,su,cn,cAz,rim}){attrezzi(sc);const pelle=PELLI[tema][vince],[c1,c2,fum]=FUOCO[tema],K=re.position.clone(),key=tema+vince,cg=pelle.glow[0];geo[key]??=dragoGrande(pelle,tema);const F=FORMA[tema],ST={oscuro:0,elfico:1,abissi:2,robot:3}[tema];
+  const g=new T.Group,mt=[],mk=q=>{const m=materiale({ns:3,rim:cg,rimF:.4,sq:q===geo[key].corpo?F.sq:0,stile:ST,glo:.8});mt.push(m);const o=new T.Mesh(q,m);o.castShadow=true;g.add(o);return o},corpo=mk(geo[key].corpo),as=mk(geo[key].as),ad=mk(geo[key].ad);as.position.set(-F.piv[0],F.piv[1],F.piv[2]);ad.position.set(...F.piv);g.scale.setScalar(.001);sc.add(g);
+  let fase=0,batt=5.5,amp=.62;fx.volo=dt=>{fase+=dt*batt*F.batt;const f=sin(fase)*F.amp+(tema==='robot'?.05:.12);ad.rotation.z=f;as.rotation.z=-f;ad.rotation.y=.12*cos(fase);as.rotation.y=-.12*cos(fase);if(tema==='abissi'){g.rotateZ(0);corpo.rotation.z=.12*sin(fase*.7);ad.rotation.x=as.rotation.x=.18*cos(fase)}if(tema==='elfico')corpo.rotation.y=.05*sin(fase*.6);if(tema==='robot'&&g.scale.x>.5)for(const k of[-1,1])fx.em(2,{p:g.localToWorld(V(k*1.75,.2,-.3)),sp:.05,c:cg,c2,s:.2,l:.3,v:[0,-.6,0],vr:.5})};
   // da che lato: di profilo rispetto alla telecamera, dalla parte con più spazio
   const A=cAz+.32,lat=V(cos(A),0,-sin(A)),av=V(sin(A),0,cos(A));if(lat.dot(K)>0)lat.negate();cn.az=A;cn.on=1;cn.d=13.5;cn.pol=1.24;cn.t.copy(K).setY(.8);fx.fuocoP=K;
   titolo('Scacco matto',NOMEDRAGO[tema],3600);su('campana');fx.lento(.35,.5);fx.anello(K,'#ff3a2a',3,1);
@@ -43,13 +49,13 @@ export async function apocalisse({sc,re,vince,tema,pz,fx,an,w,su,cn,cAz,rim}){at
   await an(.8,t=>{fx.scuro=t;ru.material.uniforms.k.value=t;co.material.uniforms.k.value=t*.6;re.position.x=K.x+(random()-.5)*.05*t;fx.scossa=Math.max(fx.scossa,.05*t)},E.lin);su('ruggito');
   // entra in picchiata girando attorno alla scacchiera
   const H=K.clone().addScaledVector(lat,4.1).addScaledVector(av,-.5).setY(2.7),cu=new T.CatmullRomCurve3([H.clone().addScaledVector(lat,16).addScaledVector(av,-14).setY(13),H.clone().addScaledVector(lat,3).addScaledVector(av,-9).setY(6.5),K.clone().addScaledVector(lat,-5).addScaledVector(av,-5).setY(4.4),K.clone().addScaledVector(lat,-3.6).addScaledVector(av,1.4).setY(4.3),K.clone().addScaledVector(lat,1.6).addScaledVector(av,2.2).setY(4.2),H]),meta=V(0,0,0),q0=new T.Quaternion,tm=new T.Object3D,t0=cn.t.clone(),t1=K.clone().addScaledVector(lat,1.7).setY(2.35);
-  await an(2.5,t=>{cu.getPoint(t,g.position);g.scale.setScalar(.95);const q=cu.getTangent(Math.min(t,.999));meta.copy(g.position).add(q);if(t>.72){const k=E.io((t-.72)/.28);meta.lerp(K.clone().setY(1.3),k)}g.lookAt(meta);const c=cu.getTangent(Math.min(1,t+.05)).cross(q).y;g.rotateZ(Math.max(-.7,Math.min(.7,c*3.2))*(1-Math.max(0,t-.72)/.28));batt=t>.7?7.5:4.6;cn.t.lerpVectors(t0,t1,E.io(t));fx.em(2,{p:g.localToWorld(V((random()-.5)*5,.3,-1)),c:cg,c2,s:.12,l:.8,vr:.4});fx.em(1,{p:g.localToWorld(V(0,0,-4)),sp:.5,c:fum,s:.6,s2:1.3,l:1.1,k:2,add:0,a:.45,vr:.4})},t=>t<.6?t*1.12:.672+(1-Math.pow(1-(t-.6)/.4,2))*.328);
+  await an(2.5,t=>{cu.getPoint(t,g.position);g.scale.setScalar(F.s);const q=cu.getTangent(Math.min(t,.999));meta.copy(g.position).add(q);if(t>.72){const k=E.io((t-.72)/.28);meta.lerp(K.clone().setY(1.3),k)}g.lookAt(meta);const c=cu.getTangent(Math.min(1,t+.05)).cross(q).y;g.rotateZ(Math.max(-.7,Math.min(.7,c*3.2))*(1-Math.max(0,t-.72)/.28));batt=t>.7?7.5:4.6;cn.t.lerpVectors(t0,t1,E.io(t));fx.em(2,{p:g.localToWorld(V((random()-.5)*5,.3,-1)),c:cg,c2,s:.12,l:.8,vr:.4});fx.em(1,{p:g.localToWorld(V(0,0,-4)),sp:.5,c:fum,s:.6,s2:1.3,l:1.1,k:2,add:0,a:.45,vr:.4})},t=>t<.6?t*1.12:.672+(1-Math.pow(1-(t-.6)/.4,2))*.328);
   // prende fiato
-  const boc=()=>corpo.localToWorld(V(0,.62,3.75)),ry=g.quaternion.clone();su('carica');fx.scossa=.15;
+  const boc=()=>corpo.localToWorld(V(...F.boc)),ry=g.quaternion.clone();su('carica');fx.scossa=.15;
   await an(.7,t=>{batt=8;g.position.y=2.7+.25*t;g.position.addScaledVector(lat,.006);const p=boc();for(let i=0;i<3;i++){const u=random()*6.28,r=.9;fx.em(1,{p:p.clone().add(V(sin(u)*r,cos(u)*r,(random()-.5)*r)),c:c1,s:.13,l:.35,v:[-sin(u)*2.4,-cos(u)*2.4,0],vr:.2,drag:.1})}fx.lampo(p,c1,30*t);corpo.material.u.uFlashC.value.set(c2);corpo.material.u.uFlash.value=.14*t},E.lin);
   // SOFFIO
-  su('ruggito',.8);su('soffione');cn.d=12;re.material.u.uFlashC.value.set(c1);re.material.u.uDisC.value.set(c1);
-  await an(1.35,t=>{const p=boc(),b=K.clone().setY(.6);g.position.y=2.95+.06*sin(t*30);fx.soffio(p,b,c1,c2,13);fx.em(5,{p:b,sp:.35,c:c1,c2,s:.5,s2:1,l:.45,k:4,v:[-lat.x*3,1,-lat.z*3],vr:2});fx.lampo(b,c1,45+20*random());fx.scossa=.14+.12*t;re.material.u.uFlash.value=.2+1.6*t*t;re.position.y=t*.35;re.position.x=K.x+(random()-.5)*.06;re.position.z=K.z+(random()-.5)*.06;corpo.material.u.uFlash.value=.14*(1-t)},E.lin);
+  su('ruggito',{oscuro:.75,elfico:1.35,abissi:.55,robot:.9}[tema]);su(tema==='robot'?'raggio':'soffione');cn.d=12;re.material.u.uFlashC.value.set(c1);re.material.u.uDisC.value.set(c1);
+  await an(1.35,t=>{const p=boc(),b=K.clone().setY(.6);g.position.y=2.95+.06*sin(t*30);fiato(fx,tema,p,b,c1,c2,cg,su,t);fx.em(5,{p:b,sp:.35,c:c1,c2,s:.5,s2:1,l:.45,k:4,v:[-lat.x*3,1,-lat.z*3],vr:2});fx.lampo(b,c1,45+20*random());fx.scossa=.14+.12*t;re.material.u.uFlash.value=.2+1.6*t*t;re.position.y=t*.35;re.position.x=K.x+(random()-.5)*.06;re.position.z=K.z+(random()-.5)*.06;corpo.material.u.uFlash.value=.14*(1-t)},E.lin);
   // silenzio, tutto viene risucchiato…
   su('risucchio');await an(.42,t=>{const s=1-.75*t;re.scale.setScalar(s);for(let i=0;i<7;i++){const u=random()*6.28,r=2.6*(1.1-t),y=random()*1.6;fx.em(1,{p:V(K.x+sin(u)*r,.2+y,K.z+cos(u)*r),c:c1,s:.12,l:.22,v:[-sin(u)*r*4,(.7-y)*3,-cos(u)*r*4],vr:.1,drag:.1})}fx.scossa=.05},E.i);
   // …BOOM

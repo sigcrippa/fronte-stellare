@@ -9,7 +9,7 @@ const via=v=>{v.visible=false};
 const taglia=(x,n,w,c)=>{const v=x.v,h=v.clone();h.material=v.material.clone0();x.tmp(h);v.parent.add(h);v.material.u.uCut.value.set(n.x,n.y,n.z,w);h.material.u.uCut.value.set(-n.x,-n.y,-n.z,-w);for(const o of[v,h])o.material.u.uDisC.value.set(c);return h};
 export const CAT={
  oscuro:{
-  // Fantasma: attraversa la vittima come un'ombra e la taglia in due
+  // Guerriero: attraversa la vittima come un'ombra e la taglia in due
   async p(x){const{a,v,D,S,dir,fx,an,w}=x;x.su('soffio');await an(.45,t=>{a.position.y=t*.25;a.rotation.x=-t*.25;a.material.u.uFlash.value=t*.25});
    fx.em(18,{p:a.position.clone().setY(.6),sp:.3,c:x.ca,s:.16,l:.7,v:[0,.6,0]});const oltre=D.clone().addScaledVector(dir,.85);x.su('fendente');
    await an(.2,t=>{a.position.lerpVectors(S,oltre,t);a.position.y=.25;fx.em(9,{p:a.position.clone().setY(.6),sp:.22,c:x.ca,c2:'#4a2a90',s:.24,l:.55,vr:.3})},E.lin);
@@ -121,4 +121,4 @@ export const CAT={
    await an(1.15,t=>{const k=t<.12?t/.12:t>.85?(1-t)/.15:1;fx.raggio(D.clone().setY(0),C,x.ca,(.42+random()*.06)*k+.02,.05);v.material.u.uDis.value=t;v.position.y=.25*t;fx.scossa=.13;fx.lampo(D.clone().setY(1.2),x.ca,50);fx.em(7,{p:D.clone().setY(.3+random()),sp:.4,c:'#ffffff',c2:x.ca,s:.12,l:.7,v:[0,4,0],vr:.8,k:3})},E.lin);via(v);fx.anello(D,x.ca,3.6,.8);x.su('esplosione',.7);await an(.3,t=>{a.rotation.x=-.16*(1-t)});await vai(x,.05,.7)}
  }
 };
-export const NOMI={oscuro:{p:'Spettro',r:'Torre maledetta',n:'Drago d\'Ombra',b:'Negromante',q:'Strega Regina',k:'Re dei Morti'},elfico:{p:'Arciere elfo',r:'Albero antico',n:'Drago di Smeraldo',b:'Druido',q:'Regina delle Farfalle',k:'Re della Foresta'},abissi:{p:'Pesce palla',r:'Torre di corallo',n:'Cavalluccio',b:'Medusa',q:'Piovra Regina',k:'Re Tritone'},robot:{p:'Droide',r:'Carro armato',n:'Cavallo meccanico',b:'Drone',q:'Androide Regina',k:'Mech Re'}};
+export const NOMI={oscuro:{p:'Guerriero d\'ossa',r:'Torre maledetta',n:'Drago d\'Ombra',b:'Negromante',q:'Strega Regina',k:'Re dei Morti'},elfico:{p:'Folletto Fungo',r:'Torre delle Radici',n:'Drago di Smeraldo',b:'Cervo Sacro',q:'Regina delle Farfalle',k:'Re Quercia'},abissi:{p:'Pesce palla',r:'Torre di corallo',n:'Cavalluccio',b:'Medusa',q:'Piovra Regina',k:'Re Tritone'},robot:{p:'Droide',r:'Carro armato',n:'Cavallo meccanico',b:'Drone',q:'Androide Regina',k:'Mech Re'}};

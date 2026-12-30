@@ -5,41 +5,90 @@ const {sin,cos,PI}=Math,V=(x,y,z)=>new T.Vector3(x,y,z);
 const lembo=(piv,a,b,tira=.2)=>{ // pezzo di membrana tra due dita, col bordo smerlato
   const nu=7,nv=4,P=[],I=[];for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const u=i/nu,v=j/nv,e=a.clone().lerp(b,u).lerp(piv,tira*sin(u*PI)),q=piv.clone().lerp(e,v);q.y-=.12*sin(u*PI)*sin(v*PI*.8);P.push(q.x,q.y,q.z);if(i<nu&&j<nv){const n=i*(nv+1)+j;I.push(n,n+1,n+nv+1,n+1,n+nv+2,n+nv+1)}}
   const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();const r=g.clone();r.setIndex(I.map((_,i)=>I[i-i%3+2-i%3]));r.computeVertexNormals();return[g,r]};
-export function ala(k,M,sw=0){const b=new B,p=(x,y,z)=>V(x*k,y,z),O=p(0,0,0),E=p(1.1,.25,.4),W=p(2.1,.35,.6),T1=p(4.3,.12,.15),T2=p(3.8,0,-1.15),T3=p(2.75,-.05,-1.85),T4=p(1.5,-.05,-1.9),A=p(.05,-.1,-1.5),a=v=>v.toArray();
-  for(const[c,x,y,t]of[[W,T1,T2,.22],[W,T2,T3,.22],[W,T3,T4,.2],[E,W,T4,0],[O,E,T4,0],[O,T4,A,.2]])for(const g of lembo(c,x,y,t))b.add(g,M.membr,{sw});
-  b.add(tap([a(O),a(E),a(W)],[.15,.09],14,8),M.body);for(const t of[T1,T2,T3,T4]){const m=W.clone().lerp(t,.5);m.y+=.13;b.add(tap([a(W),a(m),a(t)],[.07,.015],14,6),M.body)}
-  b.add(cone(.07,.42,6),M.trim,{p:[2.15*k,.52,.8],r:[.7,0,0]});return b.build()}
-export function testa(M){const b=new B;
-  b.add(sph(.3,20,14),M.body,{s:[.92,.82,1.15]}).add(tap([[0,.05,.1],[0,.03,.4],[0,-.02,.68],[0,-.05,.86]],t=>.25-.12*t+.03*sin(t*PI*2),18,14),M.body,{s:[1,.8,1]}).add(tap([[0,-.16,.0],[0,-.27,.35],[0,-.31,.74]],[.17,.07],14,12),M.belly,{s:[1,.75,1]});
-  b.add(sph(.14,14,10),M.glow,{p:[0,-.13,.42],s:[.9,.55,1.9]});
-  for(const k of[-1,1]){b.add(sph(.055,10,8),M.trim,{p:[k*.08,.06,.86]}).add(sph(.062,12,8),M.glow,{p:[k*.215,.1,.27],s:[.6,.75,1.2]}).add(box(.07,.06,.3,.02),M.trim,{p:[k*.19,.2,.26],r:[.25,k*.25,k*-.3]});
-    b.add(tap([[k*.15,.18,-.08],[k*.27,.42,-.38],[k*.33,.52,-.78],[k*.27,.78,-1.12]],[.095,.012],20,8),M.trim).add(tap([[k*.24,.02,-.1],[k*.42,.08,-.36],[k*.5,.2,-.62]],[.07,.01],12,7),M.trim).add(tap([[k*.22,-.14,-.02],[k*.37,-.2,-.24],[k*.44,-.17,-.42]],[.055,.01],10,6),M.trim);
-    for(let i=0;i<5;i++)b.add(cone(.024,.11-.012*i,5),['#fff6e0',0,.3],{p:[k*(.14-.012*i),-.13,.8-i*.1],r:[PI,0,0]});for(let i=0;i<3;i++)b.add(cone(.02,.09,5),['#fff6e0',0,.3],{p:[k*(.075+.02*i),-.24,.7-i*.12]})}
-  for(let i=0;i<4;i++)b.add(cone(.04,.2,5),M.trim,{p:[0,.24-.0*i,.12-i*.13],r:[-.5,0,0],s:[.5,1,1]});b.add(cone(.05,.18,5),M.trim,{p:[0,.12,.66],r:[-.35,0,0]});return b.build()}
-const punte=(b,M,P,n,h,t0=0,t1=1)=>{const c=new T.CatmullRomCurve3(P.map(p=>V(...p)));for(let i=0;i<n;i++){const t=t0+(t1-t0)*i/(n-1),q=c.getPointAt(t),g=c.getTangentAt(t),nn=V(0,g.z,-g.y).normalize(),R=h.r(t),e=new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(V(0,1,0),nn.clone().addScaledVector(g,-.55).normalize()));q.addScaledVector(nn,R);b.add(cone(h.w*(1-.4*Math.abs(t-.5)),h.h*(1-.5*t*0-.5*Math.abs(t-.45)),5),M.trim,{p:q.toArray(),r:[e.x,e.y,e.z],s:[.4,1,1]})}};
-/* Pezzo da scacchiera: drago accovacciato, ali alzate */
-export function dragoPezzo(b,M){
-  b.add(tap(Array.from({length:14},(_,i)=>{const t=i/13,a=PI+t*5.2;return[sin(a)*(.2+.06*t),.16+.02*sin(t*9),cos(a)*(.2+.06*t)-.02]}),t=>.085*(1-t)+.014,40,8),M.body).add(cone(.05,.14,4),M.trim,{p:[.23,.2,.13],r:[1.2,.5,0],s:[1,1,.4]});
-  const P=[[0,.16,-.13],[0,.34,-.13],[0,.58,-.03],[0,.76,.0],[0,.9,-.04],[0,1.02,.04],[0,1.05,.14]];
-  b.add(tap(P,t=>.075+.12*Math.pow(sin(Math.min(1,t*1.35+.12)*PI*.72),1.4)*(1-t*.45),34,14),M.body);
-  for(let i=0;i<8;i++){const t=i/7;b.add(sph(.1-.045*t,12,6),M.belly,{p:[0,.32+t*.6,.075+.055*sin(t*PI*.8)-.035*t],s:[1,.36,.62],r:[-.25,0,0]})}
-  for(const k of[-1,1]){b.add(sph(.115,14,10),M.body,{p:[k*.15,.25,-.05],s:[.75,1,1.15]}).add(tap([[k*.15,.2,.05],[k*.17,.15,.16],[k*.17,.14,.25]],[.055,.035],8,7),M.body).add(tap([[k*.11,.62,.03],[k*.19,.46,.12],[k*.14,.36,.26]],[.055,.028],12,8),M.body);
-    for(let i=-1;i<=1;i++)b.add(cone(.014,.07,5),M.trim,{p:[k*.17+i*.028,.14,.285],r:[PI/2+.3,0,0]}).add(cone(.011,.06,5),M.trim,{p:[k*.14+i*.022,.345,.285],r:[PI/2+.6,0,0]});
-    b.unisci(ala(k,M,.35),{p:[k*.09,.7,-.09],r:[.35,k*.5,k*1.02],s:.185})}
-  punte(b,M,P,9,{w:.026,h:.12,r:t=>.075+.1*Math.pow(sin(Math.min(1,t*1.35+.12)*PI*.72),1.4)*(1-t*.45)},.12,.95);
-  b.unisci(testa(M),{p:[0,1.07,.17],r:[.22,0,0],s:.3})}
-/* Drago gigante dello scacco matto */
-export function dragoGrande(M){const b=new B,P=[[0,.75,2.6],[0,.55,1.9],[0,.12,1.1],[0,0,.2],[0,-.05,-.8],[0,.05,-2],[0,.25,-3.4],[0,.35,-4.8],[0,.6,-6]];
-  const rag=t=>t<.16?.24+t*.6:t<.42?.34+.2*sin((t-.16)/.26*PI):.34*(1-(t-.42)/.58)+.02,coda=(y,x,z)=>Math.max(0,-z-.8)*.9;
-  b.add(tap(P,rag,70,16),M.body,{sw:coda});for(let i=0;i<17;i++){const t=.03+i*.028,c=new T.CatmullRomCurve3(P.map(p=>V(...p))),q=c.getPointAt(t);b.add(sph(rag(t)*.86,14,6),M.belly,{p:[0,q.y-rag(t)*.32,q.z],s:[1,.82,.34],r:[.25,0,0]})}
-  punte(b,M,P,24,{w:.11,h:.55,r:t=>rag(t)*.9},.03,.7);
-  for(const k of[-1,1]){for(const[z,g]of[[.9,1],[-.9,1.15]]){b.add(sph(.27*g,14,10),M.body,{p:[k*.36,-.12,z],s:[.8,1,1.2]}).add(tap([[k*.42,-.2,z],[k*.56,-.62*g,z-.2],[k*.5,-.95*g,z+.12]],[.17,.085],12,8),M.body);for(let i=-1;i<=1;i++)b.add(tap([[k*.5+i*.06,-.95*g,z+.12],[k*.5+i*.12,-1.08*g,z+.3],[k*.5+i*.13,-1.22*g,z+.36]],[.045,.008],8,6),M.trim)}
-    b.add(sph(.03,6,5),M.glow,{p:[k*.46,.05,.4]})}
-  b.add(cone(.34,.95,4),M.trim,{p:[0,.72,-6.4],r:[-PI/2+.25,0,0],s:[1,1,.18],sw:4.7});b.unisci(testa(M),{p:[0,.85,2.75],r:[.12,0,0],s:1.12});
-  return{corpo:b.build(),as:ala(-1,M,.5),ad:ala(1,M,.5)}}
+const foglia=(b,m,p,r,s,sw=0,l=.4)=>b.add(sph(1,9,6),m,{p,r,s:[s*l,s,s*.09],sw});
+const curva=P=>new T.CatmullRomCurve3(P.map(p=>V(...p)));
+// ripete f lungo la spina: posizione, rotazione (z in avanti lungo il corpo), t
+const lungo=(P,n,t0,t1,f)=>{const c=curva(P),o=new T.Object3D;o.rotation.order='XYZ';for(let i=0;i<n;i++){const t=t0+(t1-t0)*i/Math.max(1,n-1),q=c.getPointAt(t),g=c.getTangentAt(t);o.position.copy(q);o.lookAt(q.clone().sub(g));f(q,[o.rotation.x,o.rotation.y,o.rotation.z],t,i,v=>v.applyEuler(o.rotation).add(q).toArray())}};
+/* ───── ali: ogni regno ha le sue ───── */
+const ALI={
+ // demone: membrana strappata, artigli
+ oscuro(b,k,M,sw){const p=(x,y,z)=>V(x*k,y,z),O=p(0,0,0),E=p(1.1,.35,.45),W=p(2.05,.5,.7),T1=p(4.2,.1,.35),T2=p(4,-.05,-1),T3=p(3.1,-.1,-1.95),T4=p(1.9,-.1,-2.2),A=p(.05,-.1,-1.6),a=v=>v.toArray();
+  for(const[c,x,y,t]of[[W,T1,T2,.55],[W,T2,T3,.6],[W,T3,T4,.55],[E,W,T4,0],[O,E,T4,0],[O,T4,A,.45]])for(const g of lembo(c,x,y,t))b.add(g,M.membr,{sw});
+  b.add(tap([a(O),a(E),a(W)],[.2,.12],14,8),M.body);for(const t of[T1,T2,T3,T4]){const m=W.clone().lerp(t,.5);m.y+=.16;b.add(tap([a(W),a(m),a(t)],[.085,.02],14,6),M.body).add(cone(.05,.3,5),M.trim,{p:a(t),r:[-1.3,0,-k*.9]})}
+  for(const[v,h]of[[W,.7],[E,.5]])b.add(cone(.1,h,6),M.trim,{p:[v.x,v.y+.22,v.z+.2],r:[.6,0,0]});b.add(tap([a(O),[.55*k,.23,.24],a(E)],[.05,.03],8,5),M.glow,{p:[0,.11,.06]})},
+ // foresta: ventaglio di grandi foglie
+ elfico(b,k,M,sw){b.add(tap([[0,0,0],[k*.9,.35,.3],[k*1.9,.45,.35],[k*2.7,.3,.1]],[.11,.03],22,8),M.trim);
+  for(let q=0;q<2;q++)for(let i=0;i<8-q;i++){const t=(i+q*.5)/7.5,x=.25+t*2.35,L=(1.0+.75*sin(t*2.3))*(q?.62:1),an=-.25+t*1.45,y=.05+.4*sin(Math.min(1,t*1.4)*2)+q*.05,m=(i+q)%3===2?M.belly:M.membr;const dx=sin(an)*L*.9,dz=-cos(an)*L*.9;b.add(sph(1,12,6),m,{p:[k*(x+dx*.85),y-.06*t,.15+dz*.85],r:[.08,k*(PI-an)*-1,0],s:[L*.27,.022,L],sw}).add(cyl(.012,.02,L*1.75,5),M.trim,{p:[k*(x+dx*.85),y-.045*t+.012,.15+dz*.85],r:[PI/2,0,k*an*1],sw})}
+  b.add(sph(.09,10,8),M.glow,{p:[k*1.95,.52,.36]}).add(sph(.07,10,8),M.glow,{p:[k*.95,.42,.32]})},
+ // leviatano: pinne da manta col bordo luminoso
+ abissi(b,k,M,sw){const O=V(0,0,.75),bo=[];for(let i=0;i<=9;i++){const t=i/9;bo.push(V(k*(.1+3.1*sin(t*PI*.86)),.12*sin(t*3),.95-3.1*t+1.1*sin(t*PI)*(1-t)))}
+  for(let i=0;i<9;i++)for(const g of lembo(V(0,0,.55-1.5*i/9),bo[i],bo[i+1],.07))b.add(g,M.membr,{sw});for(let i=0;i<10;i++)b.add(tap([[0,.02,.55-1.5*i/9],bo[i].clone().multiplyScalar(.5).setY(.1).toArray(),bo[i].toArray()],[.05,.014],10,5),M.belly,{sw});
+  b.add(tap(bo.map(v=>v.toArray()),[.035,.02],50,6),M.glow,{sw});for(let i=1;i<9;i+=2)b.add(sph(.07,8,6),M.glow,{p:bo[i].clone().multiplyScalar(.62).setY(.1).toArray(),s:[1,.3,1],sw})},
+ // drago d'acciaio: pannelli e reattori
+ robot(b,k,M){b.add(box(1.5,.2,.34,.06),M.belly,{p:[k*.75,.12,.1],r:[0,-k*.18,k*.2]}).add(cyl(.17,.17,.4,14),M.trim,{p:[k*1.5,.28,.24],r:[PI/2,0,0]}).add(box(1.9,.13,.24,.05),M.body,{p:[k*2.4,.3,.2],r:[0,k*.12,-k*.06]});
+  for(let i=0;i<6;i++){const L=2.0-.17*Math.abs(i-2.2),x=.65+i*.52,g=.1+i*.13;b.add(box(.44,.045,L,.02),i%2?M.body:M.belly,{p:[k*(x+sin(g)*L*.5),.2,-.05-cos(g)*L*.5],r:[0,-k*g,0]}).add(box(.05,.06,L*.86,.01),M.glow,{p:[k*(x+.2+sin(g)*L*.5),.205,-.05-cos(g)*L*.5],r:[0,-k*g,0]}).add(box(.4,.06,.16,.02),M.trim,{p:[k*(x+sin(g)*L*.93),.2,-.05-cos(g)*L*.93],r:[0,-k*g,0]})}
+  b.add(cyl(.2,.25,.85,16),M.belly,{p:[k*1.15,-.12,-.05],r:[PI/2,0,0]}).add(tor(.22,.045,20,8),M.trim,{p:[k*1.15,-.12,.38]}).add(cyl(.15,.19,.06,16),M.glow,{p:[k*1.15,-.12,-.5],r:[PI/2,0,0]}).add(cone(.15,.55,12),M.glow,{p:[k*1.15,-.12,-.78],r:[-PI/2,0,0]})}};
+export function ala(k,M,st,sw=0){const b=new B;ALI[st](b,k,M,sw);return b.build()}
+/* ───── teste ───── */
+const denti=(b,n,w,z0,dz,y,h,giu=1)=>{for(const k of[-1,1])for(let i=0;i<n;i++)b.add(cone(.024,h*(1-.09*i),5),['#fff6e0',0,.3],{p:[k*(w+.018*i),y,z0-i*dz],r:[giu>0?PI:0,0,0]})};
+const TESTE={
+ oscuro(b,M){b.add(sph(.33,20,14),M.body,{s:[1,.85,1.1]}).add(tap([[0,.05,.1],[0,.05,.4],[0,0,.68],[0,-.03,.86]],t=>.28-.11*t+.03*sin(t*PI*2),18,14),M.body,{s:[1.05,.8,1]}).add(tap([[0,-.16,0],[0,-.3,.35],[0,-.35,.76]],[.2,.09],14,12),M.belly,{s:[1.1,.7,1]}).add(sph(.16,14,10),M.glow,{p:[0,-.14,.42],s:[1,.6,1.9]});denti(b,6,.14,.82,.1,-.13,.15);denti(b,4,.09,.74,.12,-.25,.13,-1);
+  for(const k of[-1,1]){b.add(sph(.062,12,8),M.glow,{p:[k*.25,.12,.28],s:[.6,.6,1.4]}).add(box(.1,.08,.36,.02),M.trim,{p:[k*.22,.22,.26],r:[.3,k*.25,k*-.4]}).add(tap([[k*.18,.18,-.05],[k*.5,.4,-.3],[k*.72,.3,-.1],[k*.74,.12,.28],[k*.6,.1,.5]],[.13,.015],26,9),M.trim).add(tap([[k*.12,.25,-.12],[k*.22,.62,-.42],[k*.18,.98,-.85]],[.1,.012],18,8),M.trim).add(tap([[k*.26,-.05,-.05],[k*.48,-.08,-.35],[k*.55,.02,-.62]],[.07,.01],10,6),M.trim);for(let i=0;i<3;i++)b.add(cone(.03,.16,5),M.trim,{p:[k*.14,-.38+.03*i,.62-i*.2],r:[PI-.3,0,0]})}
+  for(let i=0;i<4;i++)b.add(cone(.05,.26-.03*i,5),M.trim,{p:[0,.27,.2-i*.14],r:[-.5,0,0],s:[.5,1,1]});b.add(cone(.06,.26,5),M.trim,{p:[0,.17,.7],r:[-.2,0,0]})},
+ elfico(b,M){b.add(sph(.25,20,14),M.body,{s:[.88,.85,1.2]}).add(tap([[0,.03,.1],[0,.02,.45],[0,-.01,.8],[0,.02,1]],[.2,.085],18,12),M.body,{s:[1,.8,1]}).add(tap([[0,-.12,0],[0,-.19,.4],[0,-.2,.84]],[.13,.05],14,10),M.belly,{s:[1,.7,1]}).add(sph(.09,12,8),M.glow,{p:[0,-.1,.5],s:[.8,.5,2.2]});
+  for(const k of[-1,1]){b.add(sph(.065,12,8),M.glow,{p:[k*.185,.09,.24],s:[.6,1,1.2]});
+   const r=[[k*.1,.18,-.05],[k*.28,.5,-.22],[k*.42,.86,-.2],[k*.36,1.25,-.05]];b.add(tap(r,[.055,.012],22,7),M.trim);for(const[x,y,z,l]of[[.27,.48,-.2,.36],[.38,.72,-.22,.34],[.42,.96,-.17,.28]])b.add(tap([[k*x,y,z],[k*(x+l*.7),y+l*.35,z+.05],[k*(x+l*.75),y+l,z+.12]],[.034,.008],10,6),M.trim).add(sph(.035,8,6),M.glow,{p:[k*(x+l*.75),y+l,z+.12]});
+   foglia(b,M.membr,[k*.36,.08,-.2],[-.5,k*.4,-k*1.35],.32,.1);foglia(b,M.belly,[k*.3,-.05,-.22],[-.6,k*.4,-k*1.8],.24,.1);b.add(tap([[k*.07,.0,.92],[k*.28,-.05,1.05],[k*.42,-.3,.85],[k*.38,-.55,.6]],[.022,.004],20,6),M.trim,{sw:.4})}
+  for(let i=0;i<5;i++)foglia(b,i%2?M.membr:M.belly,[0,.26-.01*i,.08-i*.1],[-1.0-.1*i,0,0],.2+.02*i,.1);foglia(b,M.membr,[0,-.4,.55],[.35,0,PI],.22,.2,.3)},
+ abissi(b,M){b.add(sph(.36,22,14),M.body,{s:[1.05,.72,1.15]}).add(tap([[0,.02,.1],[0,.0,.45],[0,-.03,.8]],[.31,.2],16,14),M.body,{s:[1.15,.6,1]}).add(tap([[0,-.22,0],[0,-.42,.42],[0,-.44,.92]],[.24,.14],16,12),M.belly,{s:[1.25,.55,1]}).add(sph(.2,14,10),M.glow,{p:[0,-.2,.42],s:[1.1,.45,1.8]});denti(b,6,.16,.86,.11,-.16,.24);denti(b,6,.14,.94,.12,-.27,.24,-1);
+  for(const k of[-1,1])b.add(sph(.095,14,10),M.glow,{p:[k*.3,.12,.24],s:[.6,1,1]}).add(sph(.045,10,8),['#06101c',.1,.1],{p:[k*.35,.12,.27],s:[.5,1.6,.8]});
+  // corona di pinne
+  const N=9,pt=i=>{const a=-1.9+i/(N-1)*3.8,R=.85+.15*(i%2);return V(sin(a)*R,.02+cos(a)*R*.85,-.55)},c=i=>{const a=-1.9+i/(N-1)*3.8;return V(sin(a)*.27,cos(a)*.2,-.08)};for(let i=0;i<N;i++){b.add(tap([c(i).toArray(),pt(i).toArray()],[.035,.01],6,6),M.trim);if(i<N-1){const m=c(i).lerp(c(i+1),.5);for(const g of lembo(m,pt(i),pt(i+1),.25))b.add(g,M.membr,{sw:.25})}}
+  b.add(tap([[0,.24,.05],[0,.72,.2],[0,.95,.62],[0,.78,.98]],[.04,.014],22,7),M.trim,{sw:.35}).add(sph(.12,14,10),M.glow,{p:[0,.7,1],sw:.35})},
+ robot(b,M){const nero=['#0b0d10',.4,.25];b.add(box(.5,.36,.62,.09),M.body,{p:[0,.02,.02]}).add(box(.36,.2,.6,.05),M.body,{p:[0,.0,.55],r:[.1,0,0]}).add(box(.3,.1,.62,.04),M.belly,{p:[0,-.24,.5],r:[.22,0,0]}).add(box(.2,.05,.5,.02),M.glow,{p:[0,-.12,.48]}).add(box(.54,.1,.2,.03),nero,{p:[0,.09,.28]}).add(box(.5,.045,.06,.015),M.glow,{p:[0,.09,.375]}).add(box(.1,.08,.8,.03),M.trim,{p:[0,.2,.12],r:[.1,0,0]}).add(box(.3,.05,.12,.02),M.trim,{p:[0,.06,.82]});
+  for(const k of[-1,1]){b.add(box(.07,.12,.95,.03),M.trim,{p:[k*.22,.36,-.45],r:[.42,k*.14,0]}).add(box(.05,.09,.6,.02),M.belly,{p:[k*.32,.12,-.4],r:[.15,k*.3,0]}).add(box(.025,.03,.7,.008),M.glow,{p:[k*.262,.4,-.42],r:[.42,k*.14,0]}).add(cyl(.1,.1,.08,14),M.belly,{p:[k*.27,-.1,.05],r:[0,0,PI/2]}).add(cyl(.045,.045,.09,10),M.glow,{p:[k*.28,-.1,.05],r:[0,0,PI/2]});for(let i=0;i<5;i++)b.add(box(.03,.09,.04,.006),['#d8dde2',.9,.25],{p:[k*.13,-.13,.8-i*.11]})}}};
+export function testa(M,st){const b=new B;TESTE[st](b,M);return b.build()}
+const punte=(b,M,P,n,h,t0=0,t1=1)=>{const c=curva(P);for(let i=0;i<n;i++){const t=t0+(t1-t0)*i/(n-1),q=c.getPointAt(t),g=c.getTangentAt(t),nn=V(0,g.z,-g.y).normalize(),e=new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(V(0,1,0),nn.clone().addScaledVector(g,-.55).normalize()));q.addScaledVector(nn,h.r(t));b.add(cone(h.w*(1-.4*Math.abs(t-.5)),h.h*(1-.5*Math.abs(t-.45)),5),M.trim,{p:q.toArray(),r:[e.x,e.y,e.z],s:[.4,1,1]})}};
+/* ───── pezzi da scacchiera ───── */
+export function dragoPezzo(b,M,st){
+ if(st==='elfico'){ // slanciato, avvolto a spirale su se stesso
+  const S=Array.from({length:26},(_,i)=>{const t=i/25,a=PI+t*10.4,u=Math.max(0,(t-.36)/.64),r=.26-.16*u;return[sin(a)*r*(1-Math.pow(t,5)),.165+.735*u,cos(a)*r*(1-Math.pow(t,5))-.03]}).concat([[0,1.0,.02],[0,1.05,.13]]);b.add(tap(S,t=>.03+.066*sin(Math.min(1,t*1.8)*PI/2)-.02*t,90,10),M.body);
+  lungo(S,26,.06,.97,(q,r,t,i,m)=>{foglia(b,i%2?M.membr:M.belly,m(V(0,.085,0)),[r[0]-.9,r[1],r[2]],.085,.05);});b.add(sph(.03,8,6),M.glow,{p:[-.02,.18,-.33]});foglia(b,M.membr,[.02,.2,-.36],[-1.2,0,.4],.1);
+  for(const k of[-1,1])b.unisci(ala(k,M,st,.25),{p:[k*.05,.74,-.05],r:[.45,k*.4,k*1.02],s:.175}).add(tap([[k*.06,.76,.04],[k*.15,.68,.13],[k*.1,.62,.22]],[.032,.014],10,6),M.body);
+  return b.unisci(testa(M,st),{p:[0,1.07,.16],r:[.2,0,0],s:.3})}
+ b.add(tap(Array.from({length:14},(_,i)=>{const t=i/13,a=PI+t*5.2;return[sin(a)*(.21+.06*t),.17+.02*sin(t*9),cos(a)*(.21+.06*t)-.02]}),t=>.1*(1-t)+.02,40,8),M.body);for(let i=0;i<5;i++)b.add(cone(.022,.09,5),M.trim,{p:[.23+.05*cos(i*1.26),.18+.05*sin(i*1.26),.13],r:[0,0,i*1.26-PI/2]});
+ const P=[[0,.16,-.13],[0,.34,-.14],[0,.58,-.05],[0,.76,.0],[0,.9,-.03],[0,1.0,.05],[0,1.04,.14]],R=t=>.085+.14*Math.pow(sin(Math.min(1,t*1.35+.12)*PI*.72),1.4)*(1-t*.42);b.add(tap(P,R,34,14),M.body);
+ for(let i=0;i<7;i++){const t=i/6,y=.3+t*.58,z=.1+.06*sin(t*PI*.8)-.035*t;b.add(sph(.115-.05*t,12,6),M.belly,{p:[0,y,z],s:[1,.36,.62],r:[-.25,0,0]}).add(sph(.09-.04*t,10,5),M.glow,{p:[0,y+.048,z-.004],s:[1,.13,.6],r:[-.25,0,0]})}
+ for(const k of[-1,1]){b.add(sph(.13,14,10),M.body,{p:[k*.17,.26,-.05],s:[.75,1,1.15]}).add(tap([[k*.16,.2,.05],[k*.19,.15,.16],[k*.18,.14,.26]],[.065,.042],8,7),M.body).add(tap([[k*.13,.64,.02],[k*.24,.48,.12],[k*.17,.36,.28]],[.068,.034],12,8),M.body);for(let i=0;i<3;i++)b.add(cone(.03,.15,5),M.trim,{p:[k*(.15+.035*i),.72-.05*i,-.02],r:[-.2,0,-k*(.7+.3*i)]});
+  for(let i=-1;i<=1;i++)b.add(cone(.017,.09,5),M.trim,{p:[k*.18+i*.032,.14,.3],r:[PI/2+.3,0,0]}).add(cone(.014,.08,5),M.trim,{p:[k*.17+i*.026,.345,.31],r:[PI/2+.6,0,0]});b.unisci(ala(k,M,st,.3),{p:[k*.1,.7,-.1],r:[.35,k*.5,k*.98],s:.185})}
+ punte(b,M,P,9,{w:.034,h:.17,r:t=>R(t)*.95},.12,.95);b.unisci(testa(M,st),{p:[0,1.06,.17],r:[.22,0,0],s:.31})}
+/* ───── draghi giganti dello scacco matto ───── */
+const GR={
+ oscuro(b,M){const P=[[0,.75,2.6],[0,.55,1.9],[0,.12,1.1],[0,0,.2],[0,-.05,-.8],[0,.05,-2],[0,.25,-3.2],[0,.35,-4.4],[0,.55,-5.4]],R=t=>t<.16?.3+t*.8:t<.42?.43+.27*sin((t-.16)/.26*PI):.43*(1-(t-.42)/.58)+.05,sw=(y,x,z)=>Math.max(0,-z-.8)*.8;b.add(tap(P,R,70,18),M.body,{sw});
+  const c=curva(P);for(let i=0;i<15;i++){const t=.03+i*.031,q=c.getPointAt(t);b.add(sph(R(t)*.9,14,6),M.belly,{p:[0,q.y-R(t)*.34,q.z],s:[1,.82,.3],r:[.25,0,0]}).add(sph(R(t)*.86,14,5),M.glow,{p:[0,q.y-R(t)*.35,q.z-.1],s:[1,.82,.09],r:[.25,0,0]})}
+  for(let i=0;i<22;i++){const t=.12+(i%11)*.045,k=i<11?-1:1,q=c.getPointAt(t);b.add(tap([[k*R(t)*.72,q.y+R(t)*.62,q.z+.16],[k*R(t)*.98,q.y+R(t)*.2,q.z],[k*R(t)*.9,q.y-R(t)*.3,q.z+.14]],[.03,.012],8,5),M.glow)}
+  punte(b,M,P,20,{w:.17,h:.85,r:t=>R(t)*.9},.03,.75);for(const k of[-1,1])for(const[z,g]of[[.9,1.15],[-.9,1.35]]){b.add(sph(.33*g,14,10),M.body,{p:[k*.46,-.12,z],s:[.8,1,1.2]}).add(tap([[k*.52,-.2,z],[k*.72,-.66*g,z-.2],[k*.62,-.98*g,z+.14]],[.22,.12],12,8),M.body);for(let i=0;i<3;i++)b.add(cone(.07,.36,5),M.trim,{p:[k*(.66+.06*i),.16-.18*i,z],r:[0,0,-k*(1+.3*i)]});for(let i=-1;i<=1;i++)b.add(tap([[k*.62+i*.08,-.98*g,z+.14],[k*.62+i*.16,-1.14*g,z+.38],[k*.62+i*.17,-1.32*g,z+.46]],[.06,.01],8,6),M.trim)}
+  b.add(sph(.3,14,10),M.body,{p:[0,.58,-5.55],sw:3.7});for(let i=0;i<14;i++){const h=1-2*(i+.5)/14,a=i*2.4,r=Math.sqrt(1-h*h),d=V(sin(a)*r,h,cos(a)*r),e=new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(V(0,1,0),d));b.add(cone(.09,.5,5),M.trim,{p:[d.x*.42,.58+d.y*.42,-5.55+d.z*.42],r:[e.x,e.y,e.z],sw:3.7})}
+  b.unisci(testa(M,'oscuro'),{p:[0,.85,2.75],r:[.12,0,0],s:1.25})},
+ elfico(b,M){const P=[[0,.85,2.7],[.1,.75,2.1],[0,.25,1.3],[0,0,.4],[0,-.02,-.6],[.35,.1,-1.8],[-.35,.3,-3.2],[.4,.45,-4.7],[-.25,.7,-6.2],[.1,1,-7.4]],R=t=>t<.3?.2+.13*sin(t/.3*PI*.6):.325*(1-(t-.3)/.7)+.025,sw=(y,x,z)=>Math.max(0,-z-.8)*.75;b.add(tap(P,R,110,14),M.body,{sw});const c=curva(P);for(let i=0;i<20;i++){const t=.02+i*.022,q=c.getPointAt(t);b.add(sph(R(t)*.84,12,6),M.belly,{p:[q.x,q.y-R(t)*.32,q.z],s:[1,.82,.4],r:[.25,0,0]})}
+  lungo(P,34,.03,.97,(q,r,t,i,m)=>{for(const k of[-1,0,1])foglia(b,(i+k)%2?M.membr:M.belly,m(V(k*R(t)*.55,R(t)*.95,0)),[r[0]-1.0,r[1],r[2]-k*.55],.42*(1-.45*t),sw(0,0,q.z)+.15)});
+  for(const k of[-1,1])for(const[z,g]of[[1,1],[-.7,1.1]]){b.add(sph(.2*g,12,8),M.body,{p:[k*.26,-.1,z],s:[.8,1,1.3]}).add(tap([[k*.28,-.15,z],[k*.46,-.62*g,z-.28],[k*.38,-1.0*g,z+.05]],[.12,.05],12,8),M.body);foglia(b,M.membr,[k*.5,-.55*g,z-.42],[-2.1,0,-k*.3],.3);for(let i=-1;i<=1;i++)b.add(cone(.03,.22,5),M.trim,{p:[k*.38+i*.07,-1.05*g,z+.14],r:[PI/2+.5,0,0]})}
+  for(let i=0;i<7;i++){const a=(i-3)*.42;foglia(b,i%2?M.belly:M.membr,[.1+sin(a)*.4,1.05,-7.5-cos(a)*.4],[-PI/2,0,a],.62,5,.3)}b.add(sph(.15,12,8),M.glow,{p:[.1,1.08,-7.45],sw:5});b.unisci(testa(M,'elfico'),{p:[0,.92,2.8],r:[.12,0,0],s:1.15})},
+ abissi(b,M){const P=[[0,.75,2.7],[0,.55,2],[0,.15,1.1],[0,0,.2],[0,-.1,-.9],[0,.15,-2.2],[0,-.15,-3.7],[0,.25,-5.3],[0,.0,-6.9],[0,.3,-8.2]],R=t=>t<.3?.38+.17*sin(t/.3*PI*.7):.52*(1-(t-.3)/.7)+.05,sw=(y,x,z)=>Math.max(0,-z-.6)*.7;b.add(tap(P,R,110,18),M.body,{sw,s:[1.05,1,1]});const c=curva(P);for(let i=0;i<34;i++){const t=.02+i*.027,q=c.getPointAt(t);b.add(sph(R(t)*.9,14,6),M.belly,{p:[0,q.y-R(t)*.28,q.z],s:[1,.85,.42],sw:sw(0,0,q.z)})}
+  const cr=t=>{const q=c.getPointAt(t);return q.setY(q.y+R(t)*.85)},ci=(t,i)=>{const q=cr(t);return q.setY(q.y+(.95*sin(Math.min(1,t*2.2+.15)*PI*.8)+.18)*(i%2?.82:1)).setZ(q.z-.35)};for(let i=0;i<20;i++){const t=.05+i*.044,t2=t+.044,a=cr(t),d=ci(t,i),s=sw(0,0,a.z)+.1;b.add(tap([a.toArray(),d.toArray()],[.05,.012],6,6),M.trim,{sw:s});if(i<19){for(const g of lembo(a.clone().lerp(cr(t2),.5),d,ci(t2,i+1),.22))b.add(g,M.membr,{sw:s});for(const[x,y]of[[a,d]])for(const g of[[a,cr(t2)]])for(const h of lembo(d,g[0],g[1],0))b.add(h,M.membr,{sw:s})}}
+  for(const k of[-1,1]){for(let i=0;i<16;i++){const t=.08+i*.052,q=c.getPointAt(t);b.add(sph(.075*(1-.5*t),8,6),M.glow,{p:[k*R(t)*1.0,q.y+.05,q.z],s:[.5,1,1.3],sw:sw(0,0,q.z)})}for(const g of lembo(V(0,.3,-7.9),V(k*1.3,.75,-9.4),V(k*.15,.35,-8.7),.1))b.add(g,M.membr,{sw:5});for(const g of lembo(V(0,.3,-7.9),V(k*1.05,-.35,-9.2),V(k*1.3,.75,-9.4),.25))b.add(g,M.membr,{sw:5});for(const g of lembo(V(k*.35,-.15,-2.2),V(k*1.4,-.5,-3.2),V(k*.5,-.2,-3.5),.15))b.add(g,M.membr,{sw:1.2})}
+  b.unisci(testa(M,'abissi'),{p:[0,.85,2.75],r:[.1,0,0],s:1.25})},
+ robot(b,M){const P=[[0,.75,2.6],[0,.55,1.9],[0,.12,1.1],[0,0,.2],[0,-.05,-.8],[0,.05,-2],[0,.25,-3.4],[0,.35,-4.8],[0,.55,-6]],R=t=>t<.16?.24+t*.7:t<.42?.36+.2*sin((t-.16)/.26*PI):.36*(1-(t-.42)/.58)+.05;b.add(tap(P,t=>R(t)*.62,50,10),['#15181c',.8,.4]);
+  lungo(P,26,.01,.97,(q,r,t,i,m)=>{const s=R(t);b.add(box(s*1.75,s*1.5,.25,.05),i%3===1?M.belly:M.body,{p:q.toArray(),r}).add(box(s*.32,s*.7,.2,.02),M.trim,{p:m(V(0,s*.95,0)),r}).add(box(s*1.1,.05,.06,.01),M.glow,{p:m(V(0,-s*.76,0)),r}).add(box(.04,s*.8,.05,.01),M.glow,{p:m(V(s*.9,0,.14)),r}).add(box(.04,s*.8,.05,.01),M.glow,{p:m(V(-s*.9,0,.14)),r})});
+  b.add(box(1.35,.95,1.5,.16),M.body,{p:[0,.05,.55]}).add(box(1.0,.3,1.2,.08),M.trim,{p:[0,.5,.5]}).add(cyl(.27,.27,.1,24),M.glow,{p:[0,-.02,1.33],r:[PI/2,0,0]}).add(tor(.32,.07,26,8),M.belly,{p:[0,-.02,1.32]});
+  for(const k of[-1,1]){b.add(cyl(.17,.23,.7,14),M.belly,{p:[k*.36,.42,-.4],r:[PI/2-.15,0,0]}).add(cone(.17,.75,12),M.glow,{p:[k*.36,.36,-1.05],r:[-PI/2-.15,0,0]});for(const[z,g]of[[.9,1],[-.9,1.1]])b.add(cyl(.2,.2,.24,14),M.trim,{p:[k*.66,-.14,z],r:[0,0,PI/2]}).add(box(.2,.62,.26,.05),M.body,{p:[k*.72,-.45*g,z-.1],r:[.35,0,0]}).add(box(.17,.55,.2,.04),M.belly,{p:[k*.72,-.88*g,z-.06],r:[-.45,0,0]}).add(box(.3,.12,.34,.03),M.trim,{p:[k*.72,-1.15*g,z+.1]}).add(cone(.045,.3,4),['#d8dde2',.9,.25],{p:[k*.62,-1.2*g,z+.38],r:[PI/2+.3,0,0]}).add(cone(.045,.3,4),['#d8dde2',.9,.25],{p:[k*.82,-1.2*g,z+.38],r:[PI/2+.3,0,0]})}
+  b.add(box(.1,1.1,1.1,.03),M.trim,{p:[0,.65,-6.3],r:[PI/4,0,0]}).add(box(.12,.8,.06,.01),M.glow,{p:[0,.65,-6.3],r:[PI/4,0,0]});b.unisci(testa(M,'robot'),{p:[0,.85,2.75],r:[.1,0,0],s:1.25})}};
+// forma generale: pivot delle ali, bocca, scaglie, battito
+export const FORMA={oscuro:{piv:[.4,.4,.6],boc:[0,.62,3.85],sq:4.6,batt:1,amp:.62,s:.95},elfico:{piv:[.18,.25,.7],boc:[0,.72,3.95],sq:9,batt:1.25,amp:.55,s:.98},abissi:{piv:[.36,.05,.5],boc:[0,.55,3.95],sq:5.5,batt:.62,amp:.42,s:.95},robot:{piv:[.6,.36,.7],boc:[0,.62,3.85],sq:0,batt:.35,amp:.16,s:.95}};
+export function dragoGrande(M,st){const b=new B;GR[st](b,M);return{corpo:b.build(),as:ala(-1,M,st,.5),ad:ala(1,M,st,.5)}}
 const P=(body,belly,trim,membr,glow)=>({body,belly,trim,membr,glow});
 export const PELLI={
- oscuro:{w:P(['#a9c6e6',.35,.42],['#e6eef5',.1,.5],['#f4f0e0',.2,.4],['#3f86c8',.05,.55,.22],['#59d8ff',0,.4,3.6]),b:P(['#2c2130',.45,.38],['#6b1f1c',.2,.5],['#d9a23c',.9,.3],['#8a1d18',.05,.55,.18],['#ff5a1f',0,.4,4])},
+ oscuro:{w:P(['#8fb4dc',.35,.42],['#dfe9f2',.1,.5],['#f4f0e0',.2,.4],['#3f86c8',.05,.55,.22],['#59d8ff',0,.4,3.6]),b:P(['#2c2130',.45,.38],['#6b1f1c',.2,.5],['#d9a23c',.9,.3],['#8a1d18',.05,.55,.18],['#ff5a1f',0,.4,4])},
  elfico:{w:P(['#2fae72',.35,.34],['#f0e2a4',.2,.4],['#ffd86b',.95,.25],['#8be38a',.05,.5,.16],['#ffe98a',0,.4,3.2]),b:P(['#43246b',.45,.34],['#b04fb8',.2,.4],['#cfd4e6',.95,.25],['#c03fa8',.05,.5,.2],['#ff62e0',0,.4,3.2])},
  abissi:{w:P(['#ff8a5c',.2,.32],['#ffe9cf',.1,.35],['#f0bd4e',.95,.24],['#ffc27a',.05,.35,.15],['#fff0a8',0,.4,2.6]),b:P(['#1f4a8a',.35,.28],['#2fb7b0',.3,.3],['#8af4ff',.6,.25],['#6a3df0',.05,.35,.3],['#22f0ff',0,.4,3.2])},
  robot:{w:P(['#e9ebee',.6,.3],['#59626e',.9,.3],['#ff8a1f',.5,.35],['#35c8ff',.1,.3,.7],['#35c8ff',0,.4,4]),b:P(['#30363f',.85,.3],['#8a8f98',.95,.28],['#e0343a',.6,.3],['#ff3b2a',.1,.3,.6],['#ff2f45',0,.4,4])}};

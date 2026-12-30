@@ -30,6 +30,7 @@ h1{font-size:clamp(30px,9vh,44px);margin-bottom:0}#sin .b{min-height:44px;paddin
 .mondi button{padding:6px 12px;min-height:44px;border-radius:10px;background:color-mix(in srgb,var(--f) 78%,transparent);font-weight:800;border:2px solid transparent;font-size:16px}.mondi .ora{border-color:var(--a);color:var(--a)}
 #hud{pointer-events:none;z-index:1;position:fixed;inset:0}
 .g{position:absolute;left:calc(12px + var(--sl));display:flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border-radius:10px;background:color-mix(in srgb,var(--f) 62%,transparent);max-width:32vw;opacity:.75;border:2px solid transparent;transition:.25s}.g b{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.g small{font-size:15px;color:var(--a);font-weight:800}.g i{width:14px;height:14px;border-radius:50%;flex:none;border:2px solid var(--c)}.g i.cw{background:#fff}.g i.cb{background:#0b0a10}
+.g.pensa::after{content:"";width:26px;height:6px;flex:none;background:radial-gradient(circle,var(--a) 2.6px,transparent 3px) 0 0/9px 6px;animation:pensa 1.1s steps(4) infinite}@keyframes pensa{0%{clip-path:inset(0 100% 0 0)}100%{clip-path:inset(0 -34% 0 0)}}
 .g.tocca{opacity:1;border-color:var(--a)}#lui{top:calc(10px + var(--st))}#me{bottom:calc(10px + var(--sb))}
 #rete{font-size:14px;color:var(--m);white-space:nowrap}#rete.si{width:9px;height:9px;border-radius:50%;background:#62e08a}
 .t{position:absolute;right:calc(12px + var(--sr));width:48px;height:48px;border-radius:12px;background:color-mix(in srgb,var(--f) 62%,transparent);pointer-events:auto;display:grid;place-items:center;font-size:24px}#bMenu{top:calc(10px + var(--st))}#bCentro{top:calc(66px + var(--st))}#bFacce{bottom:calc(10px + var(--sb))}
@@ -71,6 +72,6 @@ h1{font-size:clamp(30px,9vh,44px);margin-bottom:0}#sin .b{min-height:44px;paddin
 <div id="bande"></div><div id="titolo" aria-hidden="true"></div><div id="chi"></div><div id="avviso" role="status"></div>
 <div id="gira" hidden><span>Gira il telefono in orizzontale: si vede molto meglio.</span><button id="giraOk">Va bene così</button></div>
 <div id="velo" class="on"></div>
-<script src="gioco.js?v=5"></script>
+<script src="gioco.js?v=6"></script>
 </body>
 </html>
