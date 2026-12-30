@@ -1,0 +1,70 @@
+import * as T from 'three';
+import {U,materiale} from './mat.js';
+import {dragoGrande,PELLI,NOMEDRAGO} from './draghi.js';
+import {E} from './catture.js';
+const {sin,cos,PI,random}=Math,V=(x,y,z)=>new T.Vector3(x,y,z);
+export const COLPI={
+ oscuro:{n:'Fuoco d\'Ombra',b:'Ladro di Anime',q:'Danza delle Nove Lame',k:'Spada del Giudizio'},
+ elfico:{n:'Respiro di Smeraldo',b:'Carica del Cervo Astrale',q:'Tempesta di Farfalle',k:'Albero della Vita'},
+ abissi:{n:'Prigione d\'Aria',b:'Mille Fulmini',q:'Abbraccio della Piovra',k:'Richiamo dello Squalo'},
+ robot:{n:'Calcio Stellare',b:'Taglio Laser',q:'Sciame di Missili',k:'Raggio Orbitale'}};
+// colori del fuoco di ogni regno: chiaro, scuro, fumo
+export const FUOCO={oscuro:['#ffb648','#ff2a0a','#1a1016'],elfico:['#d8ff7a','#18c060','#0e2418'],abissi:['#6fdcff','#1a9cff','#0a2038'],robot:['#ffe28a','#ff5a12','#1c1816']};
+const cT=document.querySelector('#titolo');let tt;
+export function titolo(a,b='',ms=1700){cT.innerHTML='';const h=document.createElement('b'),p=document.createElement('span');h.textContent=a;p.textContent=b;cT.append(h,p);cT.className='';void cT.offsetWidth;cT.style.setProperty('--d',ms+'ms');cT.className='on';document.body.classList.add('cinema');clearTimeout(tt);tt=setTimeout(()=>cT.className='',ms)}
+export function fineCinema(){clearTimeout(tt);cT.className='';document.body.classList.remove('cinema')}
+/* cerchio di rune e colonna di luce */
+let ru,co;function attrezzi(sc){if(ru)return;
+ ru=new T.Mesh(new T.PlaneGeometry(1,1).rotateX(-PI/2),new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{c:{value:new T.Color},k:{value:0},uT:U.t},vertexShader:'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec2 u;uniform vec3 c;uniform float k,uT;float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
+float an(float r,float R,float w){return smoothstep(w,0.,abs(r-R));}
+float rn(float a,float r,float N,float R0,float R1,float g){float q=(a+g)/6.2832*N;vec2 id=vec2(floor(q),N),f=vec2(fract(q),(r-R0)/(R1-R0));if(f.y<0.||f.y>1.)return 0.;vec2 g3=f*vec2(4.,5.);vec2 ci=floor(g3);if(ci.x>2.||ci.y<1.||ci.y>3.)return 0.;vec2 fr=abs(fract(g3)-.5);return step(.45,h(ci+id*7.3))*smoothstep(.5,.38,max(fr.x,fr.y));}
+float st(vec2 p,float R){float m=0.;for(int i=0;i<3;i++){float a=float(i)*2.0944;vec2 n=vec2(sin(a),cos(a));m=max(m,dot(p,n));}return smoothstep(.022,0.,abs(m-R));}
+void main(){float r=length(u),a=atan(u.x,u.y)+3.1416;float g=uT*.7,s=sin(g),q=cos(g);vec2 p=mat2(q,-s,s,q)*u;float v=an(r,.96,.018)+an(r,.74,.014)+an(r,.44,.012)+rn(a,r,18.,.76,.94,g*1.3)+rn(a,r,10.,.46,.58,-g*2.)*.8+(st(p,.31)+st(-p,.31))*step(r,.64);v+=smoothstep(1.,.0,r)*.16;v*=smoothstep(k*1.25,k*1.25-.2,r);gl_FragColor=vec4(c*v*1.9*min(1.,k*3.),1.);
+#include <colorspace_fragment>
+}`}));ru.position.y=.03;ru.renderOrder=3;
+ co=new T.Mesh(new T.CylinderGeometry(.62,.5,3.4,28,1,true),new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{c:{value:new T.Color},k:{value:0},uT:U.t},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;uniform vec3 c;uniform float k,uT;void main(){float s=.5+.5*sin(u.x*50.27+sin(u.y*5.-uT*6.)*1.4);s*=.5+.5*sin(u.x*25.13-uT*3.);gl_FragColor=vec4(c*pow(1.-u.y,2.)*(.18+s*.9)*k,1.);}'}));co.position.y=1.7;co.renderOrder=4;ru.visible=co.visible=false;sc.add(ru,co)}
+/* Cavallo, Alfiere, Regina e Re: carica, colpo al rallentatore, onda d'urto */
+export async function epico(x,tema,tipo,nomePezzo,corsa){const{a,v,S,D,fx,an,w,su,cn}=x,[c1,c2,fum]=FUOCO[tema];attrezzi(x.sc);titolo(COLPI[tema][tipo],nomePezzo,1750);fx.scuro=1;fx.fuocoP=S;su('carica');cn.t.copy(S).setY(.7);
+  for(const m of[ru,co]){m.visible=true;m.position.x=S.x;m.position.z=S.z;m.material.uniforms.c.value.set(x.ca)}ru.scale.setScalar(3);const y0=a.position.y;
+  await an(.85,t=>{ru.material.uniforms.k.value=t;co.material.uniforms.k.value=t*.9;a.material.u.uFlashC.value.set(x.ca);a.material.u.uFlash.value=.22*t;a.position.y=y0+.16*E.o(t);for(let i=0;i<2;i++){const g=random()*6.28,r=1.3+random()*.5,y=random()*1.5;fx.em(1,{p:V(S.x+sin(g)*r,y,S.z+cos(g)*r),c:x.ca,s:.11,l:.5,v:[-sin(g)*r*2,(.7-y)*2,-cos(g)*r*2],vr:.1,drag:.1})}fx.em(1,{p:S.clone().setY(.1),sp:.7,c:tema==='abissi'?'#dffcff':'#8a80a0',s:.3,s2:.7,l:1,k:2,add:0,a:.35,v:[0,.35,0],vr:.5})},E.lin);
+  fx.anello(S,x.ca,2.4,.45);fx.lampo(S.clone().setY(.8),x.ca,45);an(.3,t=>{ru.material.uniforms.k.value=1-t;co.material.uniforms.k.value=.9*(1-t);a.material.u.uFlash.value=.22*(1-t)}).then(()=>ru.visible=co.visible=false);
+  const t0=cn.t.clone(),t1=S.clone().lerp(D,.8).setY(.75);an(.55,t=>cn.t.lerpVectors(t0,t1,t));await an(.14,t=>{a.position.y=y0+.16*(1-t)});fx.fuocoP=D;
+  let fatto=0;fx.guarda=()=>{if(fatto||v.visible)return;fatto=1;const p=D.clone().setY(.7);fx.botta(p,x.ca,1);fx.lento(.22,.38);su('botto');fx.fuoco(p,tipo==='q'||tipo==='k'?1.35:1.05,.95,c1,c2,fum);fx.anello(D,c1,3.4,.7);fx.anello(D,x.ca,5,1,.1);fx.lampo(p,c1,42);fx.schegge(D,x.pezzi,34,6);fx.em(46,{p,sp:.7,c:c1,c2,s:.07,l:.9,k:3,g:4,vr:6});fx.em(18,{p:D.clone().setY(.15),sp:.4,c:tema==='abissi'?'#bfeaf4':fum,s:.5,s2:1.5,l:1.5,k:2,add:0,a:.6,vr:2.2,v:[0,.5,0]})};
+  try{await corsa();fx.guarda?.()}finally{fx.guarda=null;fx.scuro=0;ru.visible=co.visible=false;fineCinema()}await w(.12)}
+/* ───── SCACCO MATTO: arriva il drago del regno ───── */
+const geo={};
+export async function apocalisse({sc,re,vince,tema,pz,fx,an,w,su,cn,cAz,rim}){attrezzi(sc);const pelle=PELLI[tema][vince],[c1,c2,fum]=FUOCO[tema],K=re.position.clone(),key=tema+vince,cg=pelle.glow[0];geo[key]??=dragoGrande(pelle);
+  const g=new T.Group,mt=[],mk=q=>{const m=materiale({ns:3,rim:cg,rimF:.4,sq:q===geo[key].corpo?6.5:0});mt.push(m);const o=new T.Mesh(q,m);o.castShadow=true;g.add(o);return o},corpo=mk(geo[key].corpo),as=mk(geo[key].as),ad=mk(geo[key].ad);as.position.set(-.3,.34,.55);ad.position.set(.3,.34,.55);g.scale.setScalar(.001);sc.add(g);
+  let fase=0,batt=5.5,amp=.62;fx.volo=dt=>{fase+=dt*batt;const f=sin(fase)*amp+.12;ad.rotation.z=f;as.rotation.z=-f;ad.rotation.y=.12*cos(fase);as.rotation.y=-.12*cos(fase);corpo.position.y=ad.position.y-.34};
+  // da che lato: di profilo rispetto alla telecamera, dalla parte con più spazio
+  const A=cAz+.32,lat=V(cos(A),0,-sin(A)),av=V(sin(A),0,cos(A));if(lat.dot(K)>0)lat.negate();cn.az=A;cn.on=1;cn.d=13.5;cn.pol=1.24;cn.t.copy(K).setY(.8);fx.fuocoP=K;
+  titolo('Scacco matto',NOMEDRAGO[tema],3600);su('campana');fx.lento(.35,.5);fx.anello(K,'#ff3a2a',3,1);
+  for(const m of[ru,co]){m.visible=true;m.position.x=K.x;m.position.z=K.z;m.material.uniforms.c.value.set(cg)}ru.scale.setScalar(4.4);
+  await an(.8,t=>{fx.scuro=t;ru.material.uniforms.k.value=t;co.material.uniforms.k.value=t*.6;re.position.x=K.x+(random()-.5)*.05*t;fx.scossa=Math.max(fx.scossa,.05*t)},E.lin);su('ruggito');
+  // entra in picchiata girando attorno alla scacchiera
+  const H=K.clone().addScaledVector(lat,4.1).addScaledVector(av,-.5).setY(2.7),cu=new T.CatmullRomCurve3([H.clone().addScaledVector(lat,16).addScaledVector(av,-14).setY(13),H.clone().addScaledVector(lat,3).addScaledVector(av,-9).setY(6.5),K.clone().addScaledVector(lat,-5).addScaledVector(av,-5).setY(4.4),K.clone().addScaledVector(lat,-3.6).addScaledVector(av,1.4).setY(4.3),K.clone().addScaledVector(lat,1.6).addScaledVector(av,2.2).setY(4.2),H]),meta=V(0,0,0),q0=new T.Quaternion,tm=new T.Object3D,t0=cn.t.clone(),t1=K.clone().addScaledVector(lat,1.7).setY(2.35);
+  await an(2.5,t=>{cu.getPoint(t,g.position);g.scale.setScalar(.95);const q=cu.getTangent(Math.min(t,.999));meta.copy(g.position).add(q);if(t>.72){const k=E.io((t-.72)/.28);meta.lerp(K.clone().setY(1.3),k)}g.lookAt(meta);const c=cu.getTangent(Math.min(1,t+.05)).cross(q).y;g.rotateZ(Math.max(-.7,Math.min(.7,c*3.2))*(1-Math.max(0,t-.72)/.28));batt=t>.7?7.5:4.6;cn.t.lerpVectors(t0,t1,E.io(t));fx.em(2,{p:g.localToWorld(V((random()-.5)*5,.3,-1)),c:cg,c2,s:.12,l:.8,vr:.4});fx.em(1,{p:g.localToWorld(V(0,0,-4)),sp:.5,c:fum,s:.6,s2:1.3,l:1.1,k:2,add:0,a:.45,vr:.4})},t=>t<.6?t*1.12:.672+(1-Math.pow(1-(t-.6)/.4,2))*.328);
+  // prende fiato
+  const boc=()=>corpo.localToWorld(V(0,.62,3.75)),ry=g.quaternion.clone();su('carica');fx.scossa=.15;
+  await an(.7,t=>{batt=8;g.position.y=2.7+.25*t;g.position.addScaledVector(lat,.006);const p=boc();for(let i=0;i<3;i++){const u=random()*6.28,r=.9;fx.em(1,{p:p.clone().add(V(sin(u)*r,cos(u)*r,(random()-.5)*r)),c:c1,s:.13,l:.35,v:[-sin(u)*2.4,-cos(u)*2.4,0],vr:.2,drag:.1})}fx.lampo(p,c1,30*t);corpo.material.u.uFlashC.value.set(c2);corpo.material.u.uFlash.value=.14*t},E.lin);
+  // SOFFIO
+  su('ruggito',.8);su('soffione');cn.d=12;re.material.u.uFlashC.value.set(c1);re.material.u.uDisC.value.set(c1);
+  await an(1.35,t=>{const p=boc(),b=K.clone().setY(.6);g.position.y=2.95+.06*sin(t*30);fx.soffio(p,b,c1,c2,13);fx.em(5,{p:b,sp:.35,c:c1,c2,s:.5,s2:1,l:.45,k:4,v:[-lat.x*3,1,-lat.z*3],vr:2});fx.lampo(b,c1,45+20*random());fx.scossa=.14+.12*t;re.material.u.uFlash.value=.2+1.6*t*t;re.position.y=t*.35;re.position.x=K.x+(random()-.5)*.06;re.position.z=K.z+(random()-.5)*.06;corpo.material.u.uFlash.value=.14*(1-t)},E.lin);
+  // silenzio, tutto viene risucchiato…
+  su('risucchio');await an(.42,t=>{const s=1-.75*t;re.scale.setScalar(s);for(let i=0;i<7;i++){const u=random()*6.28,r=2.6*(1.1-t),y=random()*1.6;fx.em(1,{p:V(K.x+sin(u)*r,.2+y,K.z+cos(u)*r),c:c1,s:.12,l:.22,v:[-sin(u)*r*4,(.7-y)*3,-cos(u)*r*4],vr:.1,drag:.1})}fx.scossa=.05},E.i);
+  // …BOOM
+  re.visible=false;const C=K.clone().setY(.9);cn.d=15.5;cn.t.copy(K).lerp(V(0,0,0),.35).setY(1.1);su('apocalisse');fx.lento(.16,.75);fx.botta(C,c1,2.6);fx.scuro=.25;ru.visible=co.visible=false;fx.lampo(C.clone().setY(3),c1,60);
+  fx.fuoco(C,3.3,1.9,c1,c2,fum);for(let i=0;i<7;i++){const u=i/7*6.28+random(),r=1.5+random()*1.2;an(.05+i*.045,()=>{},E.lin).then(()=>fx.fuoco(C.clone().add(V(sin(u)*r,.2+random()*1.6,cos(u)*r)),.9+random()*.9,1.1+random()*.5,c1,c2,fum))}
+  fx.anello(K,'#ffffff',6,.55);fx.anello(K,c1,10,1.1,.12);an(.18,()=>{},E.lin).then(()=>fx.anello(K,cg,13,1.4,.08));
+  fx.em(170,{p:C,sp:1.4,c:c1,c2,s:.13,s2:.05,l:1.7,k:3,g:5,vr:11,drag:.8});fx.em(60,{p:C,sp:1.6,c:c2,c2:fum,s:.7,s2:1.6,l:1.1,k:4,vr:8,drag:3,a:.6});fx.em(60,{p:K.clone().setY(.2),sp:.6,c:fum,s:.9,s2:2.4,l:2.6,k:2,add:0,a:.8,vr:6,drag:2.2,v:[0,.7,0]});
+  const pr=pelle.body[0],mo=re.userData.pezzi;fx.schegge(K,mo,110,11,1.3);
+  // tutta l'armata sconfitta vola via
+  for(const s in pz){const m=pz[s];if(m===re||m.userData.c===vince)continue;const d=m.position.clone().sub(K).setY(0),L=d.length()||1;d.normalize();const f=(8.5-L*.55)*(.75+random()*.5),vx=d.x*f,vz=d.z*f,vy=4.2+random()*4,p0=m.position.clone(),rx=(random()-.5)*14,rz=(random()-.5)*14;m.rotation.order='XYZ';
+    an(.03+L*.035,()=>{},E.lin).then(()=>an(1.7,t=>{const q=t*1.7;m.position.set(p0.x+vx*q,p0.y+vy*q-5.2*q*q,p0.z+vz*q);m.rotation.set(rx*q,rz*q*.5,rz*q);m.material.u.uDisC.value.set(c1);m.material.u.uDis.value=Math.max(0,t-.45)*1.8;m.material.u.uFlash.value=.5*(1-t);m.material.u.uFlashC.value.set(c2);if(random()<.4)fx.em(1,{p:m.position,sp:.1,c:c1,c2,s:.3,l:.5,k:4,vr:.3})},E.lin).then(()=>m.visible=false))}
+  // colonna di fumo a fungo
+  an(1.9,t=>{fx.em(2,{p:C.clone().setY(.4+t*3.4),sp:.35+.5*t,c:c2,c2:fum,s:.7,s2:1.7,l:1.2,k:2,add:.25*(1-t),a:.75,v:[0,1.6,0],vr:.7+1.8*t})},E.lin);
+  await an(1.5,t=>{g.position.addScaledVector(lat,.03*(1-t));g.position.y+=.025},E.lin);
+  // il drago ruggisce e se ne va
+  su('ruggito');const u0=g.position.clone(),via=new T.CatmullRomCurve3([u0,u0.clone().addScaledVector(lat,-3).addScaledVector(av,-3).setY(5.5),u0.clone().addScaledVector(lat,-10).addScaledVector(av,-12).setY(11),u0.clone().addScaledVector(lat,-24).addScaledVector(av,-26).setY(17)]);fx.scuro=0;const qa=g.quaternion.clone();
+  an(2.6,t=>{via.getPoint(t,g.position);batt=8-3*t;tm.position.copy(g.position);tm.lookAt(g.position.clone().add(via.getTangent(t)));g.quaternion.copy(qa).slerp(tm.quaternion,Math.min(1,t*4))},E.q).then(()=>{sc.remove(g);mt.forEach(m=>m.dispose());fx.volo=null});
+  const vi=Object.values(pz).filter(m=>m.userData.c===vince);vi.forEach((m,i)=>{const y=m.position.y;an(1.5+.02*i,t=>{m.position.y=y+Math.abs(sin(t*PI*3))*.4},E.lin)});await w(1);fineCinema();cn.on=0;cn.d=cn.pol=null}

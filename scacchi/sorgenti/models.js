@@ -1,6 +1,8 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {dragoPezzo,PELLI} from './draghi.js';
+import {elfico,scenaElfi} from './elfi.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 export class B{
   constructor(){this.l=[]}
@@ -11,9 +13,10 @@ export class B{
     const S=Array.isArray(s)?V(...s):V(s,s,s);
     g.applyMatrix4(new T.Matrix4().compose(V(...p),new T.Quaternion().setFromEuler(new T.Euler(...r)),S));
     const n=g.attributes.position.count,c=new T.Color(mt[0]),C=new Float32Array(n*3),M=new Float32Array(n*4);
-    for(let i=0;i<n;i++){C.set([c.r,c.g,c.b],i*3);M.set([mt[2]??.5,mt[1]??0,mt[3]??0,typeof sw==='function'?sw(g.attributes.position.getY(i),g.attributes.position.getX(i)):sw],i*4)}
+    for(let i=0;i<n;i++){C.set([c.r,c.g,c.b],i*3);M.set([mt[2]??.5,mt[1]??0,mt[3]??0,typeof sw==='function'?sw(g.attributes.position.getY(i),g.attributes.position.getX(i),g.attributes.position.getZ(i)):sw],i*4)}
     g.setAttribute('color',new T.BufferAttribute(C,3));g.setAttribute('aMat',new T.BufferAttribute(M,4));
     this.l.push(g);return this}
+  unisci(g,{p=[0,0,0],r=[0,0,0],s=1}={}){g=g.clone();g.applyMatrix4(new T.Matrix4().compose(V(...p),new T.Quaternion().setFromEuler(new T.Euler(...r)),V(s,s,s)));this.l.push(g);return this}
   ring(n,f){for(let i=0;i<n;i++)f(i/n*Math.PI*2,i);return this}
   build(){const g=mergeGeometries(this.l,false);g.computeBoundingSphere();this.l=[];return g}
 }
@@ -39,14 +42,14 @@ export function tap(pts,rf,seg=24,rad=10){ // tubo che si assottiglia
     for(let j=0;j<=rad;j++){const q=i*(rad+1)+j;v.fromBufferAttribute(a,q).sub(o).multiplyScalar(k).add(o);a.setXYZ(q,v.x,v.y,v.z)}}
   g.computeVertexNormals();return g}
 const {sin,cos,PI}=Math;
-const base=(b,M,r=.37)=>{b.add(lathe([[0,0],[r,0],[r,.035],[r*.96,.06],[r*.88,.075],[r*.88,.1],[r*.8,.12],[0,.125]],36,false),M.base);b.add(tor(r*.9,.014,40,6),M.trim,{p:[0,.082,0],r:[PI/2,0,0]})};
-const eyes=(b,M,y,z,d,r,s=[1,1,.6])=>{for(const k of[-1,1])b.add(sph(r,10,8),M.glow,{p:[k*d,y,z],s})};
-const crown=(b,m,y,r,n,h,tilt=.18)=>{b.add(cyl(r*1.06,r,h*.4,24),m,{p:[0,y,0]});b.ring(n,a=>b.add(cone(r*.26,h,5),m,{p:[sin(a)*r,y+h*.6,cos(a)*r],r:[cos(a)*tilt,0,-sin(a)*tilt]}))};
+export const base=(b,M,r=.37)=>{b.add(lathe([[0,0],[r,0],[r,.035],[r*.96,.06],[r*.88,.075],[r*.88,.1],[r*.8,.12],[0,.125]],36,false),M.base);b.add(tor(r*.9,.014,40,6),M.trim,{p:[0,.082,0],r:[PI/2,0,0]})};
+export const eyes=(b,M,y,z,d,r,s=[1,1,.6])=>{for(const k of[-1,1])b.add(sph(r,10,8),M.glow,{p:[k*d,y,z],s})};
+export const crown=(b,m,y,r,n,h,tilt=.18)=>{b.add(cyl(r*1.06,r,h*.4,24),m,{p:[0,y,0]});b.ring(n,a=>b.add(cone(r*.26,h,5),m,{p:[sin(a)*r,y+h*.6,cos(a)*r],r:[cos(a)*tilt,0,-sin(a)*tilt]}))};
 /* ───────── REGNO OSCURO ───────── */
 const oscuro={
  pal:{
   w:{base:['#b9b3a2',.15,.55],body:['#e9e1cd',.05,.6],cloth:['#9fb2c4',0,.85],trim:['#dfe7ee',.95,.25],dark:['#1a2430',.1,.8],glow:['#59d8ff',0,.4,3.2],metal:['#aebccb',.9,.32]},
-  b:{base:['#1c1622',.4,.4],body:['#3a2f45',.2,.5],cloth:['#241530',0,.8],trim:['#a8322a',.9,.3],dark:['#07050a',.1,.8],glow:['#ff3b1f',0,.4,3.4],metal:['#4a4152',.92,.3]}},
+  b:{base:['#1c1622',.4,.4],body:['#4b3c5a',.2,.5],cloth:['#3a1f4a',0,.8],trim:['#a8322a',.9,.3],dark:['#07050a',.1,.8],glow:['#ff3b1f',0,.4,3.4],metal:['#4a4152',.92,.3]}},
  p(b,M){base(b,M,.3);
   b.add(cloak([[.25,.1],[.2,.25],[.14,.45],[.12,.56],[.05,.62]],9,.16),M.cloth,{sw:y=>Math.max(0,.35-y)});
   b.add(sph(.145),M.cloth,{p:[0,.67,-.01],s:[1,1.12,1.05]}).add(cone(.09,.17,12),M.cloth,{p:[0,.8,-.07],r:[-.7,0,0]});
@@ -60,15 +63,7 @@ const oscuro={
   b.ring(4,a=>b.add(box(.075,.17,.03,.03),M.glow,{p:[sin(a)*.232,.6,cos(a)*.232],r:[0,a,0]}).add(tor(.06,.014,16,6,PI),M.trim,{p:[sin(a)*.24,.67,cos(a)*.24],r:[0,a,0]}));
   b.add(sph(.13,14,10),M.glow,{p:[0,.98,0],s:[1,.45,1]});
   b.ring(8,(a,i)=>b.add(cone(.05,.3,6),M.glow,{p:[sin(a)*.09,1.08,cos(a)*.09],s:[1,.6+(i%3)*.35,1],sw:.5}))},
- n(b,M){base(b,M);
-  b.add(tap([[0,.08,-.06],[0,.35,-.12],[0,.62,-.08],[0,.85,.02],[0,.95,.1]],t=>.24-.11*t-.05*sin(t*PI),26,14),M.body);
-  b.add(tap([[0,.93,-.04],[0,.95,.1],[0,.86,.24],[0,.74,.35],[0,.7,.38]],t=>[.13,.145,.1,.08,.05][Math.round(t*4)]*.95,24,12),M.body,{s:[.85,1,1]});
-  b.add(tap([[0,.8,.1],[0,.7,.2],[0,.64,.3]],[.07,.035],12,8),M.body,{s:[.8,1,1]});
-  for(let i=0;i<5;i++)for(const k of[-1,1])b.add(box(.012,.04,.014,.004),M.trim,{p:[k*.035,.705-i*.012,.31-i*.022],r:[.4,0,0]});
-  for(const k of[-1,1]){b.add(sph(.04,10,8),M.dark,{p:[k*.088,.93,.16]}).add(sph(.026,10,8),M.glow,{p:[k*.105,.93,.17]}).add(cone(.036,.17,6),M.body,{p:[k*.07,1.1,.02],r:[-.25,0,-k*.2]}).add(sph(.014,6,6),M.dark,{p:[k*.045,.77,.36]})}
-  for(let i=0;i<10;i++){const t=i/9;b.add(cone(.055,.3-.1*t,6),M.glow,{p:[0,1.04-t*.75,-.09-.14*sin(t*2.4)],r:[-1-.5*t,0,(i%2-.5)*.4],sw:.45})}
-  b.add(lathe([[.27,.12],[.29,.2],[.25,.36],[.19,.47]],24),M.metal,{p:[0,0,-.05]}).add(oct(.05),M.glow,{p:[0,.33,.2]});
-  b.add(tap([[-.12,.83,.2],[0,.89,.26],[.12,.83,.2]],[.014,.014],14,6),M.trim).add(box(.1,.16,.03,.02),M.metal,{p:[0,1.0,.17],r:[-.75,0,0]}).add(cone(.03,.2,5),M.trim,{p:[0,1.12,.2],r:[.5,0,0]})},
+ n(b,M,c){base(b,M);dragoPezzo(b,PELLI.oscuro[c])},
  b(b,M){base(b,M,.34);
   b.add(cloak([[.29,.1],[.24,.28],[.16,.6],[.13,.82],[.16,.92],[.06,1]],11,.13),M.cloth,{sw:y=>Math.max(0,.4-y)*.7});
   b.add(box(.12,.62,.02,.01),M.trim,{p:[0,.5,.185],r:[-.18,0,0]}).add(tor(.145,.022,24,8),M.trim,{p:[0,.86,0],r:[PI/2,0,0]});
@@ -197,8 +192,8 @@ const robot={
   b.add(box(.2,.19,.2,.045),M.body,{p:[0,1.12,.02]}).add(box(.17,.05,.03,.015),M.black,{p:[0,1.14,.118]}).add(box(.13,.022,.02,.008),M.glow,{p:[0,1.14,.132]}).add(box(.12,.04,.05,.01),M.metal,{p:[0,1.055,.11]});
   b.add(box(.24,.045,.24,.015),M.trim,{p:[0,1.23,.02]});for(const x of[-1,1])for(const z of[-1,1])b.add(cone(.032,.15,4),M.trim,{p:[x*.095,1.32,.02+z*.095]});b.add(box(.036,.24,.036,.008),M.metal,{p:[0,1.37,.02]}).add(box(.14,.036,.036,.008),M.metal,{p:[0,1.4,.02]}).add(oct(.034),M.glow,{p:[0,1.4,.03]})}
 };
-export const REGNI={oscuro,abissi,robot};
-export function pezzi(t){const R=REGNI[t],o={};for(const c of'wb')for(const k of'prnbqk'){const b=new B;R[k](b,R.pal[c]);o[c+k]=b.build()}return o}
+export const REGNI={oscuro,elfico,abissi,robot};
+export function pezzi(t){const R=REGNI[t],o={};for(const c of'wb')for(const k of'prnbqk'){const b=new B;R[k](b,R.pal[c],c);o[c+k]=b.build()}return o}
 /* ───────── oggetti di scena per le catture ───────── */
 export function oggetti(t){const o={};let b;
  if(t==='oscuro'){
@@ -217,4 +212,5 @@ export function oggetti(t){const o={};let b;
  if(t==='robot'){
   b=new B;b.add(cyl(.035,.035,.2,12),['#e8e6e0',.4,.3]).add(cone(.035,.09,12),['#ff4b2b',.3,.4],{p:[0,.145,0]}).add(cyl(.03,.02,.03,10),['#ffcf6b',0,.4,5],{p:[0,-.115,0]});for(let i=0;i<4;i++)b.add(box(.012,.07,.05,.003),['#ff4b2b',.3,.4],{p:[sin(i*PI/2)*.045,-.08,cos(i*PI/2)*.045],r:[0,i*PI/2,0]});o.missile=b.build();
   b=new B;b.add(sph(.08,14,10),['#ffb347',0,.4,5]);o.palla=b.build()}
+ if(t==='elfico')scenaElfi(o);
  return o}

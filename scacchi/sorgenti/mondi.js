@@ -7,6 +7,9 @@ export const M={
  oscuro:{nome:'Regno Oscuro',fog:['#1b1230',.03],cielo:['#0b0820','#31205c','#8a3f6e'],sole:[-.45,.42,-.8],soleC:'#cfe0ff',luce:['#b9ccff',2.6,[-5,9,-4.5]],riemp:['#ff8a4a',1.1,[6,4,6]],emi:['#6d63c4','#2a1420',.95],env:.55,esp:1.15,
   chiaro:['#b8ae9d',.1,.32],scuro:['#3a2c4a',.35,.3],cornice:['#2a2333',.35,.45],bordo:['#a5803a',.95,.3],lett:['#e8c87a',.6,.4,.5],rimW:['#7fc4ff',.35],rimB:['#ff5a3a',.55],
   mossa:'#59d8ff',presa:'#ff4a2a',ultima:'#8f7bff',bloom:[.55,.5,.9]},
+ elfico:{nome:'Bosco Elfico',fog:['#3f8a6e',.013],cielo:['#1b5f70','#6fbf98','#ffe9a0'],sole:[-.5,.34,-.8],soleC:'#fff3c4',luce:['#ffe6a8',3.5,[-6,8,-3]],riemp:['#6fd8c8',.9,[6,5,6]],emi:['#a8e6c8','#1f4a2c',1.2],env:.42,esp:.84,
+  chiaro:['#efe8d2',.1,.26],scuro:['#0f4a36',.3,.26],cornice:['#5b3f27',.1,.55],bordo:['#f0c455',.95,.25],lett:['#ffe9a8',.4,.4,.5],rimW:['#fff2c0',.22],rimB:['#ff7ae8',.5],
+  mossa:'#ffe27a',presa:'#ff4f8a',ultima:'#b8ff9a',bloom:[.34,.5,1.05]},
  abissi:{nome:'Abissi',fog:['#0a5f86',.032],cielo:['#5fd8e8','#0f6f92','#04304a'],sole:[.1,.95,-.3],soleC:'#d8fff6',luce:['#d4f6ff',2.5,[4,8,-3]],riemp:['#ff9a8a',.8,[-6,4,5]],emi:['#5fd0e6','#0d3a48',1.5],env:.42,esp:.95,
   chiaro:['#e3cfa8',.05,.28],scuro:['#0c4f6e',.25,.24],cornice:['#6d5a48',.1,.55],bordo:['#f0bd4e',.95,.25],lett:['#5a3b22',0,.6],rimW:['#fff0d0',.25],rimB:['#38d8ff',.6],
   mossa:'#ffe07a',presa:'#ff5a7a',ultima:'#8affe0',bloom:[.34,.5,1.05]},
@@ -16,7 +19,7 @@ export const M={
 };
 function cielo(d,t){
   return new T.Mesh(new T.SphereGeometry(90,40,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,
-   uniforms:{a:{value:new T.Color(d.cielo[0])},b:{value:new T.Color(d.cielo[1])},c:{value:new T.Color(d.cielo[2])},s:{value:new T.Vector3(...d.sole).normalize()},sc:{value:new T.Color(d.soleC)},uT:U.t,k:{value:{oscuro:0,abissi:1,robot:2}[t]}},
+   uniforms:{a:{value:new T.Color(d.cielo[0])},b:{value:new T.Color(d.cielo[1])},c:{value:new T.Color(d.cielo[2])},s:{value:new T.Vector3(...d.sole).normalize()},sc:{value:new T.Color(d.soleC)},uT:U.t,k:{value:{oscuro:0,abissi:1,robot:2,elfico:3}[t]}},
    vertexShader:'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
    fragmentShader:`varying vec3 v;uniform vec3 a,b,c,s,sc;uniform float uT,k;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
@@ -28,7 +31,7 @@ if(k<.5){vec2 q=d.xz/(abs(y)+.12);float st=h(floor(q*70.));vec2 fq=fract(q*70.)-
  float disc=smoothstep(.9885,.9895,sd);float cr=fb(d.xy*22.);col=mix(col,sc*(1.25+.5*cr),disc);col+=sc*(pow(sd,60.)*.5+pow(sd,9.)*.16);
  float cl=fb(q*.9+vec2(uT*.012,0.));col=mix(col,mix(vec3(.13,.08,.2),sc*.55,pow(sd,8.)),smoothstep(.42,.75,cl)*.75*smoothstep(0.,.25,y)*(1.-disc*.6));}
 else if(k<1.5){col+=sc*pow(sd,4.)*.55;float r=n(vec2(atan(d.x,d.z)*9.,uT*.15))*n(vec2(atan(d.x,d.z)*23.,-uT*.1));col+=sc*r*smoothstep(-.1,.7,y)*.35;}
-else{float disc=smoothstep(.992,.9945,sd);col+=sc*(disc*2.2+pow(sd,90.)*.9+pow(sd,7.)*.38);vec2 q=d.xz/(abs(y)+.16);float cl=fb(q*vec2(.7,1.7)+vec2(uT*.008,0.));col=mix(col,mix(vec3(.98,.62,.5),vec3(1.,.93,.8),pow(sd,3.)),smoothstep(.45,.72,cl)*.7*smoothstep(.02,.2,y));}
+else{float disc=smoothstep(.992,.9945,sd);col+=sc*(disc*2.2+pow(sd,90.)*.9+pow(sd,7.)*.38);vec2 q=d.xz/(abs(y)+.16);float cl=fb(q*vec2(.7,1.7)+vec2(uT*.008,0.));col=mix(col,mix(k>2.5?vec3(.86,.97,.88):vec3(.98,.62,.5),vec3(1.,.95,.82),pow(sd,3.)),smoothstep(.45,.72,cl)*.7*smoothstep(.02,.2,y));}
 gl_FragColor=vec4(col,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
@@ -42,6 +45,7 @@ function scacchiera(d,t){
   b.add(box(9.9,.5,9.9,.12),d.cornice,{p:[0,-.5,0]});
   for(const x of[-1,1])for(const z of[-1,1]){const p=[x*f,.02,z*f];
    if(t==='oscuro')b.add(cyl(.27,.32,.12,8),d.bordo,{p:[p[0],.05,p[2]]}).add(sph(.17,14,10),['#e2d8c0',0,.6],{p:[p[0],.24,p[2]]}).add(cone(.09,.34,8),['#ff9a3a',0,.4,4.5],{p:[p[0],.5,p[2]],sw:.35}).add(sph(.04,8,6),d.cornice,{p:[p[0]-.06,.25,p[2]+z*.15]}).add(sph(.04,8,6),d.cornice,{p:[p[0]+.06,.25,p[2]+z*.15]});
+   if(t==='elfico'){b.add(cyl(.22,.3,.12,8),d.bordo,{p:[p[0],.05,p[2]]}).add(oct(.15),['#c8ffb0',0,.3,1.7],{p:[p[0],.38,p[2]],s:[1,1.7,1]});b.ring(4,a=>b.add(tap([[p[0]+sin(a)*.2,.08,p[2]+cos(a)*.2],[p[0]+sin(a+.5)*.24,.32,p[2]+cos(a+.5)*.24],[p[0]+sin(a+1.2)*.07,.68,p[2]+cos(a+1.2)*.07]],[.03,.01],12,6),d.bordo))}
    if(t==='abissi')b.add(cyl(.24,.3,.12,20),d.bordo,{p:[p[0],.05,p[2]]}).add(sph(.2,20,14),['#fff6ea',.15,.12],{p:[p[0],.28,p[2]]});
    if(t==='robot')b.add(cyl(.24,.3,.14,6),d.bordo,{p:[p[0],.06,p[2]]}).add(cyl(.13,.16,.2,12),['#2b3138',.8,.3],{p:[p[0],.2,p[2]]}).add(cyl(.09,.09,.1,12),['#35c8ff',0,.3,3],{p:[p[0],.34,p[2]]})}
   return b.build()}
@@ -61,7 +65,31 @@ function terreno(col,hf,seg=110,R=46){
 const intorno=(n,r0,r1,R,f)=>{for(let i=0;i<n;i++){const a=(i+R()*.8)/n*PI*2,r=r0+(r1-r0)*R();f(sin(a)*r,cos(a)*r,a,i)}};
 const smooth=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 /* ───── scenari ───── */
+const nebbia=(g,col,k=1)=>{const nb=new T.Mesh(new T.RingGeometry(5.2,34,60,8),new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:U.t,c:{value:new T.Color(col)}},vertexShader:'varying vec2 v;void main(){v=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec2 v;uniform float uT;uniform vec3 c;float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}void main(){float r=length(v);float f=n(v*.35+uT*.12)*.6+n(v*.9-uT*.1)*.4;gl_FragColor=vec4(c*.55,smoothstep(.35,.85,f)*.5*${k.toFixed(2)}*smoothstep(8.,11.,r)*smoothstep(34.,20.,r));}`}));nb.rotation.x=-PI/2;nb.position.y=-.55;g.add(nb);};
 const SC={
+ elfico(g,anim,mat,R){
+  const h=(x,z)=>{const r=Math.hypot(x,z);return -.8+.1*sin(x*1.1)*sin(z*.9)*smooth(8,12,r)+smooth(14,42,r)*(4+3*sin(x*.19)*cos(z*.16))};
+  g.add(new T.Mesh(terreno((c,x,y,z)=>{const r=Math.hypot(x,z);c.set('#3f7a2e').lerp(new T.Color('#1d4a2a'),.5+.5*sin(x*1.4+sin(z*1.1)*2)*sin(z*1.7));if(r<8.8)c.lerp(new T.Color('#8a9a5a'),.4)},h),mat));
+  const b=new B,pi=['#cfc8ae',.05,.6],oro=['#f0c455',.95,.3],leg=['#6a4a30',0,.9],le2=['#4e3826',0,.9],fo=[['#4fa04a',0,.75,.05],['#79c455',0,.75,.07],['#2f7f4c',0,.75,.04],['#a8d860',0,.75,.08]];
+  b.add(cyl(7.9,8.3,.4,64),pi,{p:[0,-.94,0]}).add(tor(7.7,.05,90,6),oro,{p:[0,-.73,0],r:[PI/2,0,0]}).add(tor(7,.03,90,6),oro,{p:[0,-.74,0],r:[PI/2,0,0]});
+  // archi elfici
+  for(let i=0;i<7;i++){const a=PI+(i-3)*.46,r=13.2,H=6.2+(i%2)*.9,w=1.9,x=sin(a)*r,z=cos(a)*r,cx=cos(a),cz=-sin(a),q=(u,y)=>[x+cx*u,y-1.3,z+cz*u];
+   for(const k of[-1,1]){b.add(tap([q(k*w,0),q(k*w*1.02,H*.45),q(k*w*.72,H*.78),q(0,H*1.06)],t=>.24-.13*t,26,8),pi).add(tap([q(k*w*1.16,0),q(k*w*1.3,H*.4),q(k*w*1.05,H*.7),q(k*w*.5,H*.98),q(k*w*.42,H*1.14),q(k*w*.62,H*1.13)],t=>.075-.045*t,34,6),oro).add(cyl(.42,.5,.4,8),pi,{p:q(k*w*1.06,.12)})}
+   b.add(oct(.2),['#d8ffb0',0,.4,2.2],{p:q(0,H*.86),s:[1,1.6,1]}).add(cone(.12,1.1,6),oro,{p:q(0,H*1.12+.4)})}
+  // alberi giganti
+  const albero=(x,z,H,s,f)=>{const y=h(x,z);b.add(tap([[x,y-.6,z],[x+.35*s,y+H*.3,z],[x-.2*s,y+H*.6,z+.3*s],[x+.1*s,y+H,z]],t=>(1.05-.75*t+.6*Math.pow(1-t,6))*s,22,10),f%2?leg:le2);b.ring(5,(a,i)=>b.add(tap([[x+sin(a)*.6*s,y+.9*s,z+cos(a)*.6*s],[x+sin(a)*1.5*s,y+.25*s,z+cos(a)*1.5*s],[x+sin(a+.2)*2.4*s,y-.3,z+cos(a+.2)*2.4*s]],[.36*s,.06],9,7),leg));
+   for(let i=0;i<9;i++){const a=i*2.4,q=(1+(i%3)*.8)*s*1.15;b.add(sph(1,11,8),fo[(i+f)%4],{p:[x+sin(a)*q,y+H*(.82+.05*(i%5)),z+cos(a)*q],s:[(1.7+R()*.8)*s,(1+R()*.5)*s,(1.7+R()*.8)*s],sw:.35})}
+   b.ring(4,(a,i)=>{const X=x+sin(a)*2.4*s,Z=z+cos(a)*2.4*s,Y=y+H*.8,l=1.2+i*.5;b.add(cyl(.012,.012,l,4),le2,{p:[X,Y-l/2,Z]}).add(sph(.14,10,8),['#fff0a0',0,.4,2.4],{p:[X,Y-l-.1,Z],s:[1,1.3,1]})})};
+  for(const[x,z,H,s]of[[-15.5,-6,10,1.15],[16.5,-7,11,1.25],[-9,-20,13,1.5],[8,-21,12,1.4],[-22,-15,14,1.7],[23,-17,14,1.7],[-19,7,10,1.2],[20,6,11,1.25],[0,-28,16,1.9],[-15,19,11,1.3],[14,20,12,1.4],[1,24,13,1.5],[-25,22,14,1.6],[26,21,13,1.6],[-30,2,14,1.7],[31,3,14,1.7]])albero(x,z,H,s,Math.abs(x|0));
+  // funghi luminosi, felci, fiori, pietre
+  intorno(24,8.9,13,R,(x,z,a,i)=>{const y=h(x,z),s=.35+R()*.6,c=[['#ff7ac8',0,.5,.55],['#7ae8ff',0,.5,.6],['#ffd07a',0,.5,.5]][i%3];for(let k=0;k<3;k++){const X=x+(k-1)*.5*s,Z=z+((k*7)%3-1)*.35*s,H=(1.1-.3*k)*s;b.add(cyl(.07*s,.11*s,H,8),['#f3ead6',0,.6,.1],{p:[X,y+H/2,Z]}).add(sph(.38*s*(1-.2*k),14,8),c,{p:[X,y+H,Z],s:[1,.6,1]});for(let j=0;j<4;j++)b.add(sph(.05*s,6,4),['#ffffff',0,.5,.9],{p:[X+sin(j*1.7)*.22*s,y+H+.17*s,Z+cos(j*1.7)*.22*s]})}});
+  intorno(46,8.7,17,R,(x,z,a,i)=>{const y=h(x,z),s=.6+R()*.7;for(let k=0;k<6;k++){const t=k*1.05;b.add(sph(1,7,5),fo[i%4],{p:[x+sin(t)*.3*s,y+.3*s,z+cos(t)*.3*s],r:[cos(t)*.9,0,-sin(t)*.9],s:[.09*s,.48*s,.03],sw:.4})}if(i%2)b.add(sph(.09,8,6),[['#ffffff','#ffd86b','#ff9ac8'][i%3],0,.5,.5],{p:[x,y+.62*s,z]})});
+  intorno(12,10,18,R,(x,z)=>{const s=.4+R()*.8;b.add(sph(s,10,7),['#8a937e',0,.85],{p:[x,h(x,z)+s*.15,z],s:[1.2,.7,1]}).add(sph(s*.9,10,6),['#5f9a44',0,.9],{p:[x,h(x,z)+s*.34,z],s:[1.15,.55,.95]})});
+  g.add(new T.Mesh(b.build(),mat));nebbia(g,'#a8d8b0',.5);
+  // farfalle
+  const f=new B;for(const k of[-1,1])f.add(sph(1,8,5),['#ffffff',0,.5,.5],{p:[k*.09,.02,0],r:[0,0,-k*.4],s:[.09,.012,.12]});const N=22,fa=new T.InstancedMesh(f.build(),mat,N),o=new T.Object3D;fa.frustumCulled=false;for(let i=0;i<N;i++)fa.setColorAt(i,new T.Color(['#ffd34a','#7ae0ff','#ff9ad8','#ffffff'][i%4]));g.add(fa);
+  anim.push(t=>{for(let i=0;i<N;i++){const a=t*(.12+.02*(i%4))*(i%2?1:-1)+i*1.3,r=6.6+(i%5)*1.2;o.position.set(sin(a)*r,.6+(i%4)*.5+sin(t*1.7+i)*.4,cos(a)*r);o.rotation.set(.3,a+(i%2?PI/2:-PI/2),0);o.scale.set(.35+.65*Math.abs(sin(t*9+i)),1,1);o.updateMatrix();fa.setMatrixAt(i,o.matrix)}fa.instanceMatrix.needsUpdate=true});
+  return{amb:'lucciole'}},
  oscuro(g,anim,mat,R){
   const h=(x,z)=>{const r=Math.hypot(x,z);return -.78-smooth(9.5,13,r)*(1.1)+smooth(15,40,r)*(3+2.5*sin(x*.21)*cos(z*.19))+.12*sin(x*1.3)*sin(z*1.1)*smooth(9,14,r)};
   g.add(new T.Mesh(terreno((c,x,y,z)=>{const r=Math.hypot(x,z);c.set(r<11?'#2c2638':'#241d31').lerp(new T.Color('#3b3350'),.5+.5*sin(x*2.1+z*1.7)*sin(z*2.6))},h),mat));
@@ -71,6 +99,8 @@ const SC={
   for(let i=0;i<9;i++){const a=PI+(i-4)*.36,r=13.5,x=sin(a)*r,z=cos(a)*r,H=5.5+((i*37)%5)*.55,ro=i%4===2;const hh=ro?2.6:H;
    b.add(cyl(.42,.5,hh,10),st,{p:[x,hh/2-1.5,z]}).add(box(1.25,.4,1.25,.06),s2,{p:[x,-1.35,z]}).add(box(1.1,.3,1.1,.06),s2,{p:[x,hh-1.5,z]});b.ring(4,t=>b.add(cyl(.12,.12,hh,6),s2,{p:[x+sin(t)*.42,hh/2-1.5,z+cos(t)*.42]}));
    if(!ro){b.add(cone(.35,1.3,6),s2,{p:[x,hh-.7,z]});if(i<8&&(i+1)%4!==2){const a2=a+.36,x2=sin(a2)*r,z2=cos(a2)*r,m=[(x+x2)/2,H+.4,(z+z2)/2];b.add(tap([[x,H-2,z],[x*.8+x2*.2,H-.5,z*.8+z2*.2],m],[.26,.24],14,6),st).add(tap([[x2,H-2,z2],[x2*.8+x*.2,H-.5,z2*.8+z*.2],m],[.26,.24],14,6),st)}}}
+  for(let i=0;i<9;i++){const a=(i-4)*.42,r=19+(i%3)*2.5,x=sin(a)*r,z=cos(a)*r,hh=3+((i*29)%7);b.add(cyl(.5,.62,hh,10),st,{p:[x,hh/2-1.5,z]}).add(box(1.4,.4,1.4,.06),s2,{p:[x,hh-1.4,z]}).add(cone(.4,1.4,6),s2,{p:[x,hh-.5,z]})}
+  for(const[x,z,H]of[[24,31,18],[17,36,23],[-27,29,16],[-34,22,20]])b.add(cyl(1.7,2.3,H,12),leg,{p:[x,H/2-2,z]}).add(cone(2.3,5.5,12),['#1a1230',0,.9],{p:[x,H+.5,z]}).add(box(.4,.9,3.9,.02),['#ffb255',0,.5,2.6],{p:[x,H*.6,z]});
   // torri lontane
   for(const[x,z,H]of[[-25,-30,17],[-19,-34,22],[-29,-22,12],[24,-33,19],[31,-25,13]]){b.add(cyl(1.7,2.3,H,12),leg,{p:[x,H/2-2,z]}).add(cyl(2.3,1.9,1.4,12),leg,{p:[x,H-2,z]}).add(cone(2.3,5.5,12),['#1a1230',0,.9],{p:[x,H+1.3,z]});for(let k=0;k<4;k++)b.add(box(.35,.8,.1,.02),['#ffb255',0,.5,2.6],{p:[x*.94+(k%2-.5)*1.3,H*.35+k*2.1,z*.94+.3],r:[0,Math.atan2(-x,-z),0]})}
   // lapidi
@@ -80,8 +110,7 @@ const SC={
   // alberi secchi
   for(const[x,z,s]of[[-13,-4,1.3],[14,-3,1.15],[-15.5,4,1.5],[16,5,1.4],[12,-11,1]]){const y=h(x,z);b.add(tap([[x,y-.2,z],[x+.3*s,y+1.6*s,z],[x-.2*s,y+3*s,z+.2],[x+.2*s,y+4.6*s,z]],[.32*s,.05],20,7),leg);for(let i=0;i<9;i++){const a=i*2.4,k=y+(1.4+i*.32)*s;b.add(tap([[x+.1*s,k,z],[x+sin(a)*.8*s,k+.5*s,z+cos(a)*.8*s],[x+sin(a+.4)*1.6*s,k+.75*s,z+cos(a+.4)*1.6*s]],[.09*s,.012],10,5),leg)}}
   g.add(new T.Mesh(b.build(),mat));
-  // nebbia bassa
-  const nb=new T.Mesh(new T.RingGeometry(5.2,34,60,8),new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:U.t,c:{value:new T.Color('#7d6cc0')}},vertexShader:'varying vec2 v;void main(){v=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec2 v;uniform float uT;uniform vec3 c;float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}void main(){float r=length(v);float f=n(v*.35+uT*.12)*.6+n(v*.9-uT*.1)*.4;gl_FragColor=vec4(c*.55,smoothstep(.35,.85,f)*.5*smoothstep(8.,11.,r)*smoothstep(34.,20.,r));}`}));nb.rotation.x=-PI/2;nb.position.y=-.55;g.add(nb);
+  nebbia(g,'#7d6cc0');
   return{amb:'anime'}},
  abissi(g,anim,mat,R){
   const h=(x,z)=>{const r=Math.hypot(x,z);return -.8+.1*sin(x*1.6+z*.6)*smooth(6,9,r)+smooth(12,42,r)*(4+3*sin(x*.17+1)*cos(z*.2))+.4*sin(x*.5)*sin(z*.45)*smooth(9,14,r)};
