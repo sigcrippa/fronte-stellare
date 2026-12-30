@@ -1,7 +1,7 @@
 // Collegamento 1 contro 1: due telefoni si scambiano lo stato cifrato attraverso server di messaggistica pubblici (MQTT su WebSocket).
 const te=new TextEncoder,td=new TextDecoder;
 const locale=['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).get('server');
-const SERVER=locale?[locale]:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+export const SERVER=locale?[locale]:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 const str=s=>{const b=te.encode(s);return[b.length>>8,b.length&255,...b]};
 const pack=(h,body)=>{let n=body.length;const l=[];do{let d=n%128;n=Math.floor(n/128);if(n)d|=128;l.push(d)}while(n);const o=new Uint8Array(1+l.length+body.length);o[0]=h;o.set(l,1);o.set(body,1+l.length);return o};
 class Filo{
@@ -25,11 +25,11 @@ export const nuovoCodice=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';return[
 export const pulisci=s=>(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
 export class Stanza{
   // lato: 'h' chi crea, 'g' chi entra
-  constructor(cod,lato,{ricevi,stato}){Object.assign(this,{cod,lato,ricevi,st:stato,fili:[],coda:null})}
+  constructor(cod,lato,{ricevi,stato,server}){Object.assign(this,{cod,lato,ricevi,st:stato,server:server||SERVER,fili:[],coda:null})}
   async avvia(){const h=await crypto.subtle.digest('SHA-256',te.encode('scacchi-regni|'+this.cod));this.base='scacchi-regni/1/'+[...new Uint8Array(h)].slice(0,12).map(b=>b.toString(16).padStart(2,'0')).join('');
     const k=await crypto.subtle.importKey('raw',te.encode(this.cod),'PBKDF2',false,['deriveKey']);this.key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:te.encode('regni'),iterations:80000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
     if(this.fine)return;const msg=async(t,b,ret)=>{const da=t.slice(-1);if(da===this.lato||this.fine)return;try{const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12),additionalData:te.encode(da)},this.key,b.slice(12));if(!this.fine)this.ricevi(JSON.parse(td.decode(p)),da,ret)}catch{}};
-    this.fili=SERVER.map(u=>new Filo(u,this.base+'/+',msg,sub=>{this.st(this.ok);if(sub&&this.coda)this.spedisci()}));this.pi=setInterval(()=>this.fili.forEach(f=>f.ping()),20000)}
+    this.fili=this.server.map(u=>new Filo(u,this.base+'/+',msg,sub=>{this.st(this.ok);if(sub&&this.coda)this.spedisci()}));this.pi=setInterval(()=>this.fili.forEach(f=>f.ping()),20000)}
   get ok(){return this.fili.some(f=>f.ok)}
   invia(o){this.coda=o;return this.spedisci()}
   async spedisci(){if(!this.key||!this.coda)return;const n=this.num=(this.num||0)+1,iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:te.encode(this.lato)},this.key,te.encode(JSON.stringify(this.coda))));if(n!==this.num||this.fine)return;const b=new Uint8Array(12+c.length);b.set(iv);b.set(c,12);this.fili.forEach(f=>f.invia(this.base+'/'+this.lato,b))}

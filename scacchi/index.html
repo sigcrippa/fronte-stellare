@@ -20,7 +20,7 @@ body{margin:0;overflow:hidden;background:var(--f);color:var(--c);font:500 17px/1
 button,input{font:inherit;color:inherit}button{border:0;cursor:pointer;touch-action:manipulation;background:none}button:focus-visible,input:focus-visible{outline:3px solid var(--a);outline-offset:2px}button:disabled{opacity:.5}
 .b{display:block;width:100%;min-height:46px;padding:8px 16px;border-radius:10px;font-weight:800;font-size:18px;background:color-mix(in srgb,var(--c) 14%,var(--f));text-align:center}.b:active{transform:scale(.98)}.b.p{background:var(--a);color:var(--ai)}
 h1,h2{font-family:"Grenze Gotisch",serif;font-weight:700;margin:0;line-height:.95;text-wrap:balance}h2{font-size:34px}
-#velo{position:fixed;inset:0;background:var(--f);opacity:0;pointer-events:none;transition:opacity .25s;z-index:4}#velo.on{opacity:1}
+#velo{position:fixed;inset:0;background:var(--f);opacity:0;pointer-events:none;transition:opacity .25s;z-index:4;display:grid;place-items:center;padding:30px;text-align:center;font-size:20px}#velo.on{opacity:1}
 #casa{position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,color-mix(in srgb,var(--f) 88%,transparent),transparent 52%);z-index:2}
 #sin{position:absolute;left:calc(22px + var(--sl));top:calc(12px + var(--st));bottom:calc(12px + var(--sb));width:min(310px,82vw);display:flex;flex-direction:column;justify-content:center;gap:8px;pointer-events:auto;overflow-y:auto;scrollbar-width:none}
 h1{font-size:clamp(40px,12.5vh,62px);margin-bottom:4px}
@@ -69,6 +69,6 @@ h1{font-size:clamp(40px,12.5vh,62px);margin-bottom:4px}
 <div id="chi"></div><div id="avviso" role="status"></div>
 <div id="gira" hidden><span>Gira il telefono in orizzontale: si vede molto meglio.</span><button id="giraOk">Va bene così</button></div>
 <div id="velo" class="on"></div>
-<script src="gioco.js?v=1"></script>
+<script src="gioco.js?v=2"></script>
 </body>
 </html>

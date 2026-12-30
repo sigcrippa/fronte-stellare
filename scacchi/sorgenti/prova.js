@@ -1,0 +1,3 @@
+import {Stanza,nuovoCodice,SERVER} from './rete.js';
+for(const u of SERVER){const li=document.createElement('li');document.querySelector('ul').append(li);const n=new URL(u).hostname,t0=Date.now();li.textContent=n+': provo…';const c=nuovoCodice();let fatto=0;
+const g=new Stanza(c,'g',{server:[u],stato:()=>{},ricevi:(s,da,r)=>{if(!fatto){fatto=1;g.invia({ok:s.k})}}});const h=new Stanza(c,'h',{server:[u],stato:()=>{},ricevi:s=>{if(s.ok===7){li.textContent=n+': funziona, '+(Date.now()-t0)+' ms';h.chiudi();g.chiudi()}}});h.avvia();g.avvia();h.invia({k:7});setTimeout(()=>{if(li.textContent.endsWith('…'))li.textContent=n+': non risponde'},15000)}

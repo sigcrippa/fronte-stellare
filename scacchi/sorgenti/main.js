@@ -18,7 +18,7 @@ const CH='scacchi-regni-1';let D={nome:'',tema:'oscuro',suono:true,graf:'bella',
 try{Object.assign(D,JSON.parse(localStorage.getItem(CH)||'{}'))}catch{}if(!M[D.tema])D.tema='oscuro';
 const salva=()=>{try{localStorage.setItem(CH,JSON.stringify(D))}catch{}};salva();audio.on=D.suono;
 /* ───── grafica ───── */
-const ren=new T.WebGLRenderer({canvas:$('#c'),antialias:true,powerPreference:'high-performance'});ren.toneMapping=T.ACESFilmicToneMapping;ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;ren.shadowMap.autoUpdate=false;let om=0;
+let ren;try{ren=new T.WebGLRenderer({canvas:$('#c'),antialias:true,powerPreference:'high-performance'})}catch(e){$('#velo').textContent='Questo dispositivo non riesce a mostrare la grafica 3D. Prova con un altro telefono o con un browser aggiornato.';throw e}ren.toneMapping=T.ACESFilmicToneMapping;ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;ren.shadowMap.autoUpdate=false;let om=0;
 const sc=new T.Scene,cam=new T.PerspectiveCamera(32,2,.3,200);
 const sole=new T.DirectionalLight('#fff',3);sole.castShadow=true;sole.shadow.mapSize.set(2048,2048);const o=sole.shadow.camera;o.left=o.bottom=-8.2;o.right=o.top=8.2;o.near=1;o.far=32;sole.shadow.bias=-.0006;sole.shadow.normalBias=.025;sole.shadow.radius=2.5;
 const riemp=new T.DirectionalLight('#fff',1);sc.add(sole,sole.target,riemp);const fx=new FX(sc);
