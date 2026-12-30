@@ -21,13 +21,13 @@ button,input{font:inherit;color:inherit}button{border:0;cursor:pointer;touch-act
 .b{display:block;width:100%;min-height:46px;padding:8px 16px;border-radius:10px;font-weight:800;font-size:18px;background:color-mix(in srgb,var(--c) 14%,var(--f));text-align:center}.b:active{transform:scale(.98)}.b.p{background:var(--a);color:var(--ai)}
 h1,h2{font-family:"Grenze Gotisch",serif;font-weight:700;margin:0;line-height:.95;text-wrap:balance}h2{font-size:34px}
 #velo{position:fixed;inset:0;background:var(--f);opacity:0;pointer-events:none;transition:opacity .25s;z-index:4;display:grid;place-items:center;padding:30px;text-align:center;font-size:20px}#velo.on{opacity:1}
-#casa{position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,color-mix(in srgb,var(--f) 88%,transparent),transparent 52%);z-index:2}
-#sin{position:absolute;left:calc(22px + var(--sl));top:calc(12px + var(--st));bottom:calc(12px + var(--sb));width:min(310px,82vw);display:flex;flex-direction:column;justify-content:center;gap:8px;pointer-events:auto;overflow-y:auto;scrollbar-width:none}
-h1{font-size:clamp(40px,12.5vh,62px);margin-bottom:4px}
-#hNome{align-self:flex-start;padding:6px 0;min-height:36px;color:var(--a);font-weight:800;text-decoration:underline;text-underline-offset:4px}
-.due{display:grid;grid-template-columns:1fr 1fr;gap:8px}.due .b{font-size:16px;padding:6px 8px}
+#casa{position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,color-mix(in srgb,var(--f) 70%,transparent),transparent 34%);z-index:2}
+#sin{position:absolute;left:calc(22px + var(--sl));top:calc(12px + var(--st));bottom:calc(12px + var(--sb));width:min(196px,60vw);display:flex;flex-direction:column;justify-content:center;gap:6px;pointer-events:auto;overflow-y:auto;scrollbar-width:none}
+h1{font-size:clamp(30px,9vh,44px);margin-bottom:0}#sin .b{min-height:44px;padding:5px 10px;font-size:15px;background:color-mix(in srgb,var(--f) 80%,transparent);border:1px solid color-mix(in srgb,var(--c) 22%,transparent)}#sin .b.p{background:var(--a);border:0;font-size:16px}
+#hNome{align-self:flex-start;padding:4px 0;min-height:32px;font-size:15px;color:var(--a);font-weight:800;text-decoration:underline;text-underline-offset:4px}
+.due{display:grid;grid-template-columns:1fr 1fr;gap:8px}.due .b,#sin .due .b{font-size:14px;line-height:1.1;padding:4px 5px}
 .mondi{display:flex;gap:8px}#casa>.mondi{position:absolute;right:calc(18px + var(--sr));bottom:calc(16px + var(--sb));pointer-events:auto}
-.mondi button{padding:9px 14px;min-height:44px;border-radius:10px;background:color-mix(in srgb,var(--f) 78%,transparent);font-weight:800;border:2px solid transparent;font-size:16px}.mondi .ora{border-color:var(--a);color:var(--a)}
+.mondi button{padding:6px 12px;min-height:44px;border-radius:10px;background:color-mix(in srgb,var(--f) 78%,transparent);font-weight:800;border:2px solid transparent;font-size:16px}.mondi .ora{border-color:var(--a);color:var(--a)}
 #hud{pointer-events:none;z-index:1;position:fixed;inset:0}
 .g{position:absolute;left:calc(12px + var(--sl));display:flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border-radius:10px;background:color-mix(in srgb,var(--f) 62%,transparent);max-width:32vw;opacity:.75;border:2px solid transparent;transition:.25s}.g b{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.g small{font-size:15px;color:var(--a);font-weight:800}.g i{width:14px;height:14px;border-radius:50%;flex:none;border:2px solid var(--c)}.g i.cw{background:#fff}.g i.cb{background:#0b0a10}
 .g.tocca{opacity:1;border-color:var(--a)}#lui{top:calc(10px + var(--st))}#me{bottom:calc(10px + var(--sb))}
@@ -47,15 +47,15 @@ h1{font-size:clamp(40px,12.5vh,62px);margin-bottom:4px}
 #titolo{position:fixed;z-index:4;left:calc(26px + var(--sl));bottom:calc(12vh + var(--sb));pointer-events:none;display:grid;gap:2px;opacity:0;max-width:80vw}#titolo b{font:700 clamp(38px,13vh,72px)/.9 "Grenze Gotisch",serif;color:#fff;text-shadow:0 0 26px var(--a),0 3px 0 #000a}#titolo span{font-weight:800;font-size:20px;color:var(--a);text-shadow:0 2px 6px #000}#titolo.on{animation:tit var(--d,1.75s) cubic-bezier(.2,.9,.3,1) both}@keyframes tit{0%{opacity:0;transform:translateX(-60px) scale(1.25)}14%{opacity:1;transform:none}82%{opacity:1;transform:translateX(10px)}100%{opacity:0;transform:translateX(40px)}}
 #gira{position:fixed;inset:auto 14px calc(14px + var(--sb));z-index:7;background:var(--a);color:var(--ai);font-weight:800;padding:10px 14px;border-radius:12px;display:flex;align-items:center;gap:10px;justify-content:space-between}#gira button{padding:8px 12px;min-height:40px;font-weight:800;text-decoration:underline}
 #cErr{color:#ffb0a0;min-height:1.2em}
-@media (orientation:portrait){#casa{background:linear-gradient(0deg,color-mix(in srgb,var(--f) 92%,transparent) 45%,transparent 75%)}#sin{left:20px;right:20px;width:auto;justify-content:flex-end;bottom:140px}#casa>.mondi{left:20px;right:20px}#casa>.mondi button{flex:1;padding:6px;font-size:14px}.g{max-width:60vw}h1{font-size:56px}#attesa{left:50%;top:auto;bottom:90px;transform:translate(-50%,0)}}
-@media (orientation:landscape) and (max-width:760px){#sin{width:262px}.mondi button{padding:8px 9px;font-size:14px}}
+@media (orientation:portrait){#casa{background:linear-gradient(0deg,color-mix(in srgb,var(--f) 92%,transparent) 45%,transparent 75%)}#sin{left:20px;right:20px;width:auto;justify-content:flex-end;bottom:140px}#casa>.mondi{left:20px;right:20px}#casa>.mondi button{flex:1;padding:6px;font-size:14px}.g{max-width:60vw}h1{font-size:46px}#attesa{left:50%;top:auto;bottom:90px;transform:translate(-50%,0)}}
+@media (orientation:landscape) and (max-width:760px){#sin{width:184px}.mondi button{padding:8px 9px;font-size:14px}}
 @media (max-height:360px){.b{min-height:42px}h1{font-size:40px}#sin{gap:6px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body data-t="oscuro">
 <canvas id="c" aria-label="Scacchiera 3D"></canvas>
-<div id="casa" hidden><div id="sin"><h1>Scacchi dei Regni</h1><button id="hNome"></button><button class="b p" id="hSfida">Sfida un amico</button><button class="b" id="hRip" hidden></button><div class="due"><button class="b" id="hComp">Contro il computer</button><button class="b" id="hDue">In due, stesso telefono</button></div><div class="due"><button class="b" id="hCod">Ho un codice sfida</button><button class="b" id="hDemo">Guarda gli effetti</button></div></div>
+<div id="casa" hidden><div id="sin"><h1>Scacchi dei Regni</h1><button id="hNome"></button><button class="b p" id="hSfida">Sfida un amico</button><button class="b" id="hRip" hidden></button><div class="due"><button class="b" id="hComp">Computer</button><button class="b" id="hDue">In due qui</button></div><div class="due"><button class="b" id="hCod">Ho un codice</button><button class="b" id="hDemo">Vedi effetti</button></div></div>
 <div class="mondi"><button data-tema="oscuro">Regno Oscuro</button><button data-tema="elfico">Bosco Elfico</button><button data-tema="abissi">Abissi</button><button data-tema="robot">Robot</button></div></div>
 <div id="hud" hidden><div class="g" id="lui"><i></i><b></b><small></small><span id="rete" hidden></span></div><div class="g" id="me"><i></i><b></b><small></small></div>
 <button class="t" id="bMenu" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button class="t" id="bCentro" aria-label="Torna al tuo lato" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></svg></button><button class="t" id="bFacce" aria-label="Manda una faccina" hidden>😀</button></div>
@@ -71,6 +71,6 @@ h1{font-size:clamp(40px,12.5vh,62px);margin-bottom:4px}
 <div id="bande"></div><div id="titolo" aria-hidden="true"></div><div id="chi"></div><div id="avviso" role="status"></div>
 <div id="gira" hidden><span>Gira il telefono in orizzontale: si vede molto meglio.</span><button id="giraOk">Va bene così</button></div>
 <div id="velo" class="on"></div>
-<script src="gioco.js?v=4"></script>
+<script src="gioco.js?v=5"></script>
 </body>
 </html>

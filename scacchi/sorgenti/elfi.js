@@ -7,7 +7,7 @@ const orecchie=(b,m,y,d,z=0)=>{for(const k of[-1,1])b.add(cone(.03,.17,6),m,{p:[
 export const elfico={
  pal:{
   w:{base:['#efe9d6',.15,.35],body:['#f7dcc0',0,.5],cloth:['#2f8f62',.05,.65],mant:['#f4efdc',.05,.6],trim:['#f0c455',.95,.22],dark:['#5a3d24',0,.75],glow:['#ffe27a',0,.4,2.6],metal:['#e8ecef',.95,.24],hair:['#f4dc94',.15,.4],leaf:['#7ed36a',.05,.5,.08],tr:['#d9cba4',.05,.6]},
-  b:{base:['#1d1a2c',.4,.35],body:['#8d7fb8',0,.5],cloth:['#3a1c58',.1,.6],mant:['#1c1430',.1,.6],trim:['#c3c9e0',.95,.22],dark:['#120c1c',.1,.7],glow:['#ff5fe0',0,.4,3],metal:['#7a7494',.95,.26],hair:['#ece6ff',.2,.35],leaf:['#a53fd0',.05,.5,.2],tr:['#3b2b4c',.1,.6]}},
+  b:{base:['#1d1a2c',.4,.35],body:['#8d7fb8',0,.5],cloth:['#58307f',.1,.66],mant:['#35234f',.1,.64],trim:['#c3c9e0',.95,.22],dark:['#120c1c',.1,.7],glow:['#ff5fe0',0,.4,3],metal:['#7a7494',.95,.26],hair:['#ece6ff',.2,.35],leaf:['#a53fd0',.05,.5,.2],tr:['#3b2b4c',.1,.6]}},
  p(b,M){base(b,M,.3);
   b.add(cloak([[.24,.1],[.19,.26],[.12,.46],[.11,.55],[.05,.61]],7,.14),M.cloth,{sw:y=>Math.max(0,.35-y)*.8}).add(tor(.125,.016,22,6),M.trim,{p:[0,.44,0],r:[PI/2,0,0]});
   b.add(sph(.105,16,12),M.body,{p:[0,.7,.015],s:[.92,1.1,.95]});eyes(b,M,.71,.105,.04,.017);orecchie(b,M.body,.71,.08);
