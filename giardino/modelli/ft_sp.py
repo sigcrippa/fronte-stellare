@@ -52,3 +52,5 @@ CP=[('sbo0',1,2027,dict(b='don',t=0xb8342c,st=0,cp='h_lunghi',ca=0x3a2418,pe=0xd
 for i,(k,f,s,A) in enumerate(CP):
     A={**A,'h':1,'gi':1,'fs':2.2,'bu':0.1}
     SP['c_'+k]=(f"OPER.length=0;"+P(4,38,.12,0,s=s,fe=f,A=_j.dumps(A)),'[4.6,2.55,42.4,4.03,2.36,38,14]')
+
+SP['umar']=("G.eff.umar=40;qq(14);uP=uO=null",'[-6.6,2.7,31.4,-.4,1.9,22.6,31]')

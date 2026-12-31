@@ -102,7 +102,7 @@ const ET={};function et(id,cls,html,x,y,z,on,f,bordo){let e=ET[id];if(!on){if(e)
 const CHI='<svg viewBox="0 0 20 20"><path d="M13.5 3.2a4 4 0 00-4.7 5.4L3.4 14a1.8 1.8 0 002.6 2.6l5.4-5.4a4 4 0 005.4-4.7l-2.4 2.3-2.6-.6-.6-2.6Z"/></svg>';
 function segni(){const l=modo=='gioco'&&!foglio()&&!miniOn()&&!document.body.classList.contains('film');for(let i=0;i<8;i++){const b=G.ed.find(b=>b.l==i),q=LOT[i];et('b'+i,'pr',b&&!b.ok?`<i style="--q:${Math.round(b.p*100)}%"></i>${Math.round(b.p*100)}%`:'',q.x,q.g?10.5:6.2,q.z,l&&b&&!b.ok)}
  for(const k in SAB){const s=SAB[k],r=RIP[k];et('s'+k,'ro',r?`${CHI}${Math.ceil(r)} s`:`${CHI}${s.n} · ${eu(s.p)}`,s.x,k=='gru'?6:3.4,s.z,l&&G.sab[k],r?null:()=>ripara(k),1)}
- if(opp()){segniO(l);segniL(l);segniS(l)}segniN(l);
+ if(opp()){segniO(l);segniL(l);segniS(l);segniU(l)}segniN(l);
  const p=SB;et('sab','am','<b>!</b>'+(p&&p.st!='va'&&p.st!='fa'?'Prendilo':''),p?p.x:0,2.6,p?p.z:0,l&&p&&(p.st=='fer'||p.st=='via'&&p.fu||G.dif.tel&&(p.st=='fa'||p.st=='va')),p&&p.st!='va'&&p.st!='fa'?preso:p?()=>Object.assign(Vv,{x:p.x,z:p.z,d:60}):null,1);
  const np=PICC.filter(q=>q&&!q.si&&q.pose==6).length;{const c=CAPO[G.sito];et('rox','rx',c?`<b>${c.n}</b>${ROX.gt>0?' “'+ROX.g+'”':opp()?' e il picchetto':''}`:'',ROX.x,2.5,ROX.z,l&&c&&np>1&&ROX.x<30,parlaPicc)}et('pic','nr',`Picchetto · ${np}`,-10,4,24.4,l&&np>1&&!(opp()&&CAPO[G.sito]&&ROX.x<30),parlaPicc)}
 /* ---------- barra in alto ---------- */
@@ -145,4 +145,4 @@ function scatta(){const k=codaF.shift();let g=new T3.Group(),r=0,cy=2.5;if(k.sta
 /* ---------- avvio ---------- */
 Promise.all([caricaModelli(),caricaCapra().catch(e=>console.warn(e))]).then(()=>{montaPersone();for(const m of CARTE)S.remove(m);qualitaG();return Promise.all([costruisciMappa(),caricaSB().catch(e=>{SBV=null;console.warn(e)})])}).then(()=>{luce(12,1);modo='mappa';document.body.classList.add('mappa');$('tit').classList.remove('giu');storia();requestAnimationFrame(t=>{ult=t;giro(t);setTimeout(()=>{$('velo').style.opacity=0;setTimeout(()=>$('velo').hidden=true,600)},400)})}).catch(e=>{console.error(e);$('velo').querySelector('p').textContent='Non riesco a caricare il gioco. Controlla la connessione e riprova.'});
 
-for(const k of[...Object.keys(AZI),...Object.keys(SPE),...Object.keys(POT)])foto['z_'+k]=`azioni/${k}.jpg?v=12`;
+for(const k of[...Object.keys(AZI),...Object.keys(SPE),...Object.keys(POT)])foto['z_'+k]=`azioni/${k}.jpg?v=13`;

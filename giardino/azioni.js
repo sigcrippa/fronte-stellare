@@ -2,6 +2,7 @@
 Object.assign(AZI,{
  cart:{n:'Cartelli girati',p:80,du:30,v:.55,cd:60,so:4,d:'I camion finiscono tutti a Cremona',po:[-15,25]},
  bici:{n:'Biciclettata',p:100,du:36,v:.5,cd:70,d:'Pedalano piano piano davanti al cancello',e:{amb:-3,rag:-3},po:[0,26]},
+ umar:{n:'Gli umarell',p:70,du:48,v:.18,cd:70,d:'“Si fa mica così quel lavoro lì!” Gli operai impazziscono',e:{pen:-5},po:[1,29]},
  pall:{n:'Cento palloncini',p:110,du:36,v:.4,cd:75,d:'Legati alla gru con lo spago. Poi si riportano a casa',e:{fam:-4,rag:-2},po:[13.6,-2.4]},
  conc:{n:'Concertone',p:150,du:34,v:.3,cd:80,d:'Gli operai ballano. Chi lavora più?',e:{rag:-5,com:-2},po:[-17,25]},
  mong:{n:'La mongolfiera',p:180,du:42,v:.8,cd:90,inv:6,d:'La tua bandiera sopra il cantiere, in tutti i giornali',po:[-6,6]},
@@ -15,9 +16,9 @@ Object.assign(AZI,{
  dire:{n:'Diretta video',sp:'gio',lv:2,p:140,du:45,cd:90,d:'Finché sei in onda le donazioni volano',e:{rag:-4,fam:-2}},
  cami:{n:'Sciopero dei camionisti',p:420,du:36,v:.45,cd:210,rg:1,d:'Clacson spenti in tutta la Lombardia'},
  regi:{n:'Mozione in Regione',sp:'avv',lv:2,p:560,du:48,v:.3,cd:280,rg:1,d:'Tutti i cantieri devono rifare le carte'}});
-COMBO.push([['bici','tratt'],'Ingorgo perfetto'],[['conc','nonne'],'Sagra abusiva'],[['mong','scoop'],'Foto dell’anno'],[['semi','api'],'Primavera anticipata'],[['budi','capre'],'Merenda per tutti'],[['grup','conc'],'La gru va a tempo'],[['fant','corr'],'La notte dei lenzuoli'],[['cart','bici'],'Tutti a Cremona'],[['pall','droni'],'Festa in cielo'],[['pall','nonne'],'Compleanno in cantiere'],[['tunn','corr'],'Sottosopra'],[['dire','conc'],'In onda dal vivo']);
+COMBO.push([['bici','tratt'],'Ingorgo perfetto'],[['conc','nonne'],'Sagra abusiva'],[['mong','scoop'],'Foto dell’anno'],[['semi','api'],'Primavera anticipata'],[['budi','capre'],'Merenda per tutti'],[['grup','conc'],'La gru va a tempo'],[['fant','corr'],'La notte dei lenzuoli'],[['cart','bici'],'Tutti a Cremona'],[['pall','droni'],'Festa in cielo'],[['umar','nonne'],'Il dopolavoro al completo'],[['umar','capre'],'Consigli anche alle capre'],[['pall','nonne'],'Compleanno in cantiere'],[['tunn','corr'],'Sottosopra'],[['dire','conc'],'In onda dal vivo']);
 /* cosa ferma i camion */
-const on_=k=>opp()&&!G.fine&&G.eff[k]>0,bloccata=()=>opp()&&(['tratt','tar','cart','bici'].some(on_)||!!RG&&RG.eff.cami>0),panico=()=>on_('api'),ballano=()=>on_('conc');
+const on_=k=>opp()&&!G.fine&&G.eff[k]>0,bloccata=()=>opp()&&(['tratt','tar','cart','bici','umar'].some(on_)||!!RG&&RG.eff.cami>0),panico=()=>on_('api'),ballano=()=>on_('conc');
 /* ---------- modelli ---------- */
 const biciG=(k,c)=>{for(const z of[-.52,.52]){k.O(O(.34,.035,6,22),0x1a1c1e,0,.36,z,0,PG);k.M(Y(.04,.04,.1,8),0xc9d0d4,0,.36,z,0,0,PG)}k.V(Y(.025,.025,.62,6),c,0,.62,.22,.75);k.V(Y(.025,.025,.62,6),c,0,.6,-.14,-.5);k.V(Y(.025,.025,.6,6),c,0,.84,.06,PG);k.M(Y(.02,.02,.5,6),0xc9d0d4,0,.62,.46,-.2);k.M(Y(.018,.018,.5,6),0x22272b,0,1.02,.42,0,0,PG);k.O(B(.14,.06,.26,.02),0x22272b,0,.92,-.26)},
  budino=(k,r=1)=>{k.V(new T3.LatheGeometry([[0,0],[1.5,0],[1.42,.25],[1.2,1.25],[1.05,1.42],[0,1.5]].map(p=>new T2(p[0]*r,p[1]*r)),36),0xf08aa8,0,0,0);k.V(Y(1.02*r,1.12*r,.12*r,30),0x8a2a3a,0,1.45*r,0);for(let i=0;i<7;i++)k.V(Pz(.1*r,.35*r,4,8),0x8a2a3a,Math.cos(i*.9)*1.14*r,1.2*r,Math.sin(i*.9)*1.14*r);k.V(F(.2*r,14,10),0xd3222e,0,1.66*r,0)},
