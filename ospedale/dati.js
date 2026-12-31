@@ -1,7 +1,7 @@
 /* Ospedale - tutto quello che si ritocca: reparti, macchine, prezzi, consigli della Direzione Sanitaria */
 /* m = moduli occupati, p = prezzo, li = passo della storia che lo sblocca, kw = corrente, gas = serve la centrale, te = secondi di cura,
    fe = tariffa a paziente, st = costi al minuto (medici, infermieri, materiali), po = posti, ter = solo piano terra, sl = macchine installabili, ac = accessori */
-const CAT={acc:['Accoglienza',0x3f8fc4],dia:['Diagnostica',0x5b6fc0],cur:['Reparti',0x3f9d7d],chi:['Chirurgia',0x2a9a9a],tec:['Tecnica',0xd08a35],ser:['Servizi',0x9a6fb0],uff:['Direzione',0xb08a3c],est:['Esterni',0x6f8f3f],sva:['Svago',0x4f9a4f]};
+const CAT={acc:['Accoglienza',0x3f8fc4],dia:['Diagnostica',0x5b6fc0],cur:['Reparti',0x3f9d7d],chi:['Chirurgia',0x2a9a9a],tec:['Tecnica',0xd08a35],ser:['Servizi',0x9a6fb0],uff:['Direzione',0xb08a3c],est:['Esterni',0x6f8f3f],sva:['Svago',0x4f9a4f],neg:['Negozi',0xd8707c]};
 const REP={
  acc:{n:'Accettazione',c:'acc',m:1,p:6000,li:0,ter:1,te:2.2,po:2,st:60,d:'Da qui passano tutti i pazienti.'},
  att:{n:'Sala d’attesa',c:'acc',m:1,p:7000,li:2,st:20,q:6,d:'Chi aspetta comodo non se ne va.'},
