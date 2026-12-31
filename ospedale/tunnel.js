@@ -1,20 +1,36 @@
 /* Ospedale - tunnel di vetro dalle ambulanze al pronto soccorso, passerella dell'eliporto, parcheggi di medici e dipendenti */
 let TUN=[],TEL=null,VAR=[];const TX0=-22.4,TZ0=8.5;
-/* fin dove arriva a sinistra (o a destra) il corridoio della fila s */
-const capoC=(s,dx)=>{const a=s-s%2;let n=0;for(let i=0;i<4;i++){const c=dx?4+i:3-i;if(ha(0,a,c)||ha(0,a+1,c))n=i+1}return(dx?1:-1)*(HS+n*MWi)};
-function calcolaT(){TUN=[];TEL=null;VAR=[];if(!G.ext.amb&&!G.ext.eli)return;
- if(G.ext.amb)for(const r of G.st){if(r.k!='ps'||r.f)continue;const[dx]=mondo(r,1.1,-2.6),zb=ZB[r.s],su=[-1,2,1,4,3,-1][r.s],p0=[-25,TZ0];let p,dir=0;
-  if(r.s==0&&dx<(G.ext.hall?-8.2:-4.6)){p=[p0,[dx,TZ0],[dx,zb]];dir=1}
-  else if(r.s%2&&!(su>0&&G.mod[0].some(i=>i>>3==su))){p=[p0,[TX0,TZ0],[TX0,zb-2.2],[dx,zb-2.2],[dx,zb]];dir=1}
-  else{const z=ZC[r.s];p=[p0,[TX0,TZ0],[TX0,z],[capoC(r.s,0),z]]}
-  const e=p[p.length-1];VAR.push({x:e[0],z:e[1],h:dir});let l=0;const q=[0];for(let i=1;i<p.length;i++)q.push(l+=hy(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));TUN.push({r,p,q,l,dir})}
- if(G.ext.eli){const s=G.mod[0].some(i=>i>=16&&i%8>3)?2:0,z=ZC[s],x=capoC(s,1);TEL={p:s?[[24.6,-13],[x,z]]:[[21.2,-11.6],[21.2,0],[x,0]],x,z};VAR.push({x,z,h:0})}}
+/* fin dove arriva a sinistra (o a destra) il corridoio della coppia p */
+const capoC=(p,dx)=>(dx?1:-1)*(HS+lungC(0,p,dx)*MWi);
+/* ---------- ostacoli sul terreno e strade che li aggirano ---------- */
+const RE=(n,id,x0,z0,x1,z1)=>({n,id,x0,z0,x1,z1}),toccaT=(a,b,m=0)=>a.x0<b.x1+m&&a.x1>b.x0-m&&a.z0<b.z1+m&&a.z1>b.z0-m;
+const posE=k=>(G.pos||{})[k]||{gia:[-29,-9],eli:[29,-13]}[k];
+const ostB=()=>{const l=[],[,b]=coppie(0);for(const i of G.mod[0]){const s=cS(i),x=X0(cC(i));l.push(RE('Ospedale','osp',x,Math.min(ZP[s],ZB[s]),x+MWi,Math.max(ZP[s],ZB[s])))}for(let p=0;p<=b;p++)l.push(RE('Ospedale','osp',capoC(p,0),ZC[2*p]-HC,capoC(p,1),ZC[2*p]+HC));l.push(RE('Ospedale','osp',-HS,b?ZC[2*b]-HC:ZB[1],HS,ZB[0]));return l};
+function ostE(){const l=[],e=G.ext;if(e.amb)l.push(RE('Ambulanze','amb',-33.9,-1.4,-24.2,13.5));if(e.mer)l.push(RE('Scarico merci','mer',DX-3.1,1.2,DX+3.1,13.5));for(const k in LOTTI)if(e[k]){const D=LOTTI[k],w=D.n*D.p/2+.6;l.push(RE(EST[k].n,k,D.x-w,D.z-6.5,D.x+w,D.z+5.6))}if(e.par)l.push(RE('Parcheggio visitatori','par',PX-9,PZ0-8,PX+7.4,24));for(const k of['gia','eli'])if(e[k]){const[x,z]=posE(k),r=MIS[k]/2;l.push(RE(EST[k].n,k,x-r,z-r,x+r,z+r))}for(const s of G.sva||[])l.push(rettS(s));l.push(RE('Ingresso','hall',-(e.hall?6.8:3.2),6.5,e.hall?6.8:3.2,15.2));return l}
+const MIS={gia:8.4,eli:12.2};
+/* cammino piu' corto con poche curve tra ostacoli rettangolari: da p0 a ognuno dei punti pt */
+function cerca(ob,m,p0,pt,L){const uni=l=>l.sort((a,b)=>a-b).filter((v,i,a)=>!i||v-a[i-1]>.02),xs=[p0[0]],zs=[p0[1]];for(const q of pt){xs.push(q[0]);zs.push(q[1])}for(const r of ob){for(const x of[r.x0-m-.06,r.x1+m+.06])if(x>L[0]&&x<L[2])xs.push(x);for(const z of[r.z0-m-.06,r.z1+m+.06])if(z>L[1]&&z<L[3])zs.push(z)}
+ const X=uni(xs),Z=uni(zs),nx=X.length,nz=Z.length,dentro=(x,z)=>{for(const r of ob)if(x>r.x0-m&&x<r.x1+m&&z>r.z0-m&&z<r.z1+m)return true;return false},ij=q=>[X.findIndex(v=>Math.abs(v-q[0])<.03),Z.findIndex(v=>Math.abs(v-q[1])<.03)],D=new Float64Array(nx*nz*4).fill(1e9),Pa=new Int32Array(nx*nz*4).fill(-1),MX_=[1,0,-1,0],MZ_=[0,1,0,-1],H=[],lib=new Int8Array(nx*nz*4);
+ const su=(d,n)=>{let i=H.length;H.push([d,n]);while(i){const j=(i-1)>>1;if(H[j][0]<=H[i][0])break;[H[i],H[j]]=[H[j],H[i]];i=j}},giu=()=>{const t=H[0],u=H.pop();if(H.length){H[0]=u;let i=0;for(;;){let j=2*i+1;if(j>=H.length)break;if(j+1<H.length&&H[j+1][0]<H[j][0])j++;if(H[i][0]<=H[j][0])break;[H[i],H[j]]=[H[j],H[i]];i=j}}return t};
+ const[a,b]=ij(p0);for(let d=0;d<4;d++){D[(b*nx+a)*4+d]=0;su(0,(b*nx+a)*4+d)}while(H.length){const[d,n]=giu();if(d>D[n]+1e-6)continue;const c=n>>2,i=c%nx,j=c/nx|0,k=n&3;for(let q=0;q<4;q++){if((q+2)%4==k)continue;const u=i+MX_[q],v=j+MZ_[q];if(u<0||v<0||u>=nx||v>=nz)continue;const e=c*4+q;if(!lib[e])lib[e]=dentro((X[i]+X[u])/2,(Z[j]+Z[v])/2)?2:1;if(lib[e]>1)continue;const w=(v*nx+u)*4+q,t=d+Math.abs(X[u]-X[i])+Math.abs(Z[v]-Z[j])+(q==k?0:3.5);if(t<D[w]-1e-6){D[w]=t;Pa[w]=n;su(t,w)}}}
+ return pt.map(q=>{const[i,j]=ij(q);let n=-1,d=1e8;for(let k=0;k<4;k++){const e=(j*nx+i)*4+k;if(D[e]<d)d=D[e],n=e}if(n<0||d&&dentro(...q))return null;const l=[];while(n>=0){const c=n>>2;l.unshift([X[c%nx],Z[c/nx|0]]);n=Pa[n]}return{d,p:l}})}
+/* toglie i punti in mezzo ai tratti dritti */
+const dritta=p=>{p=p.filter((q,i)=>!i||hy(q[0]-p[i-1][0],q[1]-p[i-1][1])>.03);return p.filter((q,i)=>{if(!i||i==p.length-1)return true;const a=p[i-1],b=p[i+1];return Math.abs((q[0]-a[0])*(b[1]-q[1])-(q[1]-a[1])*(b[0]-q[0]))>.02})};
+let chT='';
+function calcolaT(){const ps=G.st.filter(r=>r.k=='ps'&&!r.f);const ch=JSON.stringify([G.mod[0],ps.map(r=>[r.id,r.s,r.c]),G.ext,G.pos,G.sva]);if(ch==chT&&TUN.every(t=>G.st.includes(t.r)))return;chT=ch;TUN=[];TEL=null;VAR=[];if(!G.ext.amb&&!G.ext.eli)return;
+ const ob=[...ostB(),...ostE()],LI=[-62,-62,62,10.6],[,np]=coppie(0),capi=[];for(let p=0;p<=np;p++)for(const d of[0,1]){const x=capoC(p,d);capi.push({p,x,z:ZC[2*p],a:[x+(d?2.2:-2.2),ZC[2*p]],in:x+(d?-.8:.8)})}
+ if(G.ext.amb&&ps.length){const S0=[TX0,TZ0],po=ps.map(r=>{const[dx]=mondo(r,1.1,-2.6),zb=ZB[r.s],q=cella(dx,ZM(r.s));return q&&!ha(0,capo(r.s),q[1])?{r,e:[dx,zb],a:[dx,zb+Math.sign(zb-ZP[r.s])*2]}:null}),pt=[...po.filter(Boolean).map(q=>q.a),...capi.map(q=>q.a)],V=cerca(ob,1.25,S0,pt,LI);let n=0;ps.forEach((r,i)=>{let me=null;const o=po[i],c=centro(r);if(o){const v=V[n++];if(v)me={d:v.d,p:v.p,e:o.e,dir:1}}capi.forEach((q,j)=>{const v=V[pt.length-capi.length+j];if(!v)return;const d=v.d+6+(ZC[r.s]==q.z?Math.abs(q.x-c.x):Math.abs(q.x)+Math.abs(c.x)+Math.abs(ZC[r.s]-q.z));if(!me||d<me.d)me={d,p:v.p,e:[q.x,q.z],dir:0,dentro:q.in}});if(!me)return;const p=dritta([[-25,TZ0],...me.p,me.e]);VAR.push({x:me.e[0],z:me.e[1],h:me.dir});let l=0;const q=[0];for(let i=1;i<p.length;i++)q.push(l+=hy(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));TUN.push({r,p,q,l,dir:me.dir,dentro:me.dentro})})}
+ if(G.ext.eli){const[x,z]=posE('eli');let me=null;for(const[a,b]of[[-1,0],[1,0],[0,1],[0,-1]]){const s=[x+a*7.6,z+b*7.6];if(s[1]>10.5||ob.some(r=>s[0]>r.x0-1.25&&s[0]<r.x1+1.25&&s[1]>r.z0-1.25&&s[1]<r.z1+1.25))continue;cerca(ob,1.25,s,capi.map(q=>q.a),LI).forEach((v,j)=>{const q=capi[j];if(v&&(!me||v.d+Math.abs(q.x)*.6<me.d))me={d:v.d+Math.abs(q.x)*.6,p:v.p,q,a,b}})}if(me){const q=me.q;TEL={p:dritta([[x+me.a*4.4,z+me.b*4.4],...me.p,[q.x,q.z]]),x:q.x,z:q.z,dentro:q.in,giro:Math.atan2(me.b,-me.a)};VAR.push({x:q.x,z:q.z,h:0})}}}
+/* una nuova area chiuderebbe il passaggio delle barelle? */
+function chiudeT(s){const n=TUN.length,e=!!TEL;if(!n&&!e)return false;G.mod[0].push(cod(s.s,s.c));calcolaT();const v=TUN.length<n||e&&!TEL;G.mod[0].pop();calcolaT();return v}
+/* aree del piano terra: libere, oppure occupate da qualcosa che sta fuori */
+function liberaE(){const l=[],o=[],E=ostE();celle(0,(s,c)=>{if(ha(0,s,c)||G.ob<3&&(s>1||c<0||c>7))return;const x=X0(c),q=RE('','',x,Math.min(ZP[s],ZB[s]),x+MWi,Math.max(ZP[s],ZB[s])),k=RE('','',c<4?x:HS,ZC[s]-HC,c<4?-HS:x+MWi,ZC[s]+HC),as=RE('','',-HS,ZC[s]-HC,HS,-HC),v=E.find(r=>toccaT(r,q)||toccaT(r,k)||r.id!='hall'&&toccaT(r,as)),t={f:0,s,c,x:x+MWi/2,z:ZM(s)};v?o.push({...t,n:v.n,id:v.id}):l.push(t)});return{l,o}}
 const varco=(x,z)=>VAR.find(v=>Math.abs(v.x-x)<.05&&Math.abs(v.z-z)<.05);
 /* punto a una certa distanza dall'ingresso, e strada da un punto all'altro seguendo le curve */
 const lungo=(t,s)=>{s=cl(s,0,t.l);let i=1;while(i<t.p.length-1&&t.q[i]<s)i++;const k=(s-t.q[i-1])/(t.q[i]-t.q[i-1]||1),a=t.p[i-1],b=t.p[i];return[mix(a[0],b[0],k),mix(a[1],b[1],k),Math.atan2(b[0]-a[0],b[1]-a[1])]};
 const viaT=(t,s0,s1)=>{const l=[];for(let i=0;i<t.p.length;i++)if(t.q[i]>s0+.05&&t.q[i]<s1-.05)l.push(nd(0,...t.p[i]));const e=lungo(t,s1);l.push(nd(0,e[0],e[1]));return l};
 /* il paziente dell'ambulanza: sceglie il pronto soccorso piu' libero e prende il suo tunnel */
-function prendiT(p,ax){const l=TUN.filter(t=>G.st.includes(t.r)&&op(t.r)).sort((a,b)=>ST[a.r.id].coda.length-ST[b.r.id].coda.length||a.l-b.l);if(!l.length||p.pian[0]!='ps')return;const t=p.tun=l[0];p.ts=0;p.via=[nd(0,ax,7.7),nd(0,ax+.5,TZ0),nd(0,-25,TZ0)];if(!t.dir){p.via.push(...viaT(t,0,t.l),nd(0,t.p[3][0]+.8,t.p[3][1]))}}
+function prendiT(p,ax){const l=TUN.filter(t=>G.st.includes(t.r)&&op(t.r)).sort((a,b)=>ST[a.r.id].coda.length-ST[b.r.id].coda.length||a.l-b.l);if(!l.length||p.pian[0]!='ps')return;const t=p.tun=l[0];p.ts=0;p.via=[nd(0,ax,7.7),nd(0,ax+.5,TZ0),nd(0,-25,TZ0)];if(!t.dir)p.via.push(...viaT(t,0,t.l),nd(0,t.dentro,t.p[t.p.length-1][1]))}
 const postoT=(p,r,v)=>{const l=v.coda.filter(q=>q.tun&&q.tun.r==r),t=p.tun;let d=1;for(const q of l){if(q==p)break;d+=q.bar?2.15:.95}const s=Math.max(.3,t.l-d),e=lungo(t,s);const vi=s>=(p.ts||0)?viaT(t,p.ts||0,s):[nd(0,e[0],e[1])];p.ts=s;return{via:vi,r:e[2],s}};
 const entraT=(p,r,z,x,y)=>{const a=mondo(r,1.1,-1.9),b=mondo(r,1.1,.25),c=mondo(r,z.x,.25);p.tun=null;return[nd(0,...a),nd(0,...b),nd(0,...c),nd(0,x,y)]};
 /* ---------- il vetro ---------- */
