@@ -78,7 +78,7 @@ c*=mix(vec3(.17,.14,.15),vec3(1.),o.a);
 /* ombre delle nuvole che passano */if(uNu>0.&&d0<.9999){vec4 q=uI*vec4(vU*2.-1.,.5,1.);q.xyz/=q.w;vec2 g=(uW*vec4(q.xyz*(z/-q.z),1.)).xz;float n=texture2D(uX,g*.00055+uT*vec2(.0004,.0002)).b*.7+texture2D(uX,g.yx*.0013-uT*vec2(.0003,.0005)).b*.3;c*=mix(vec3(1.),vec3(.6,.67,.8),smoothstep(.47,.62,n)*uNu*smoothstep(520.,240.,z));}
 /* sfondo morbido quando si guarda da vicino */if(uFo>0.){float k=smoothstep(uFo*1.55,uFo*4.2,z)*smoothstep(95.,40.,uFo);if(k>.02){vec3 s=vec3(0.);float q=0.;for(int i=0;i<12;i++){float a=float(i)*2.4;vec2 u=vU+vec2(cos(a),sin(a))*uS*sqrt((float(i)+.5)/12.)*7.*k;float e=smoothstep(uFo*1.3,uFo*1.7,prof(u));s+=texture2D(tH,u).rgb*e;q+=e;}if(q>.5)c=mix(c,s/q*mix(vec3(1.),vec3(1.),o.a),min(1.,k*1.6));}}
 c+=texture2D(tS,vU).rgb;c+=texture2D(tB,vU).rgb*uB;
-float l=dot(c,vec3(.3,.6,.1));c=max(vec3(0.),mix(vec3(l),c,1.17));/* luci calde, ombre fredde */c*=mix(vec3(.92,.98,1.1),vec3(1.07,1.015,.9),smoothstep(.03,.75,l));vec2 q=vU-.5;c*=1.-dot(q,q)*.5;gl_FragColor=vec4(c,1.);
+float l=dot(c,vec3(.3,.6,.1));c=max(vec3(0.),mix(vec3(l),c,1.12));/* luci calde, ombre fredde */c*=mix(vec3(.92,.98,1.1),vec3(1.07,1.015,.9),smoothstep(.03,.75,l));vec2 q=vU-.5;c*=1.-dot(q,q)*.5;gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
 gl_FragColor.rgb=mix(gl_FragColor.rgb,gl_FragColor.rgb*gl_FragColor.rgb*(3.-2.*gl_FragColor.rgb),.3);
 #include <colorspace_fragment>
