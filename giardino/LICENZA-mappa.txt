@@ -1,0 +1,1 @@
+Confini della mappa: Natural Earth (pubblico dominio) tramite world-atlas (ISC, Michael Bostock) e datamaps (MIT, Mark DiMarco).
