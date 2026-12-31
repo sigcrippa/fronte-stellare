@@ -1,0 +1,6 @@
+sanbovio.json: sagome di edifici, strade, prati e acque di San Bovio (Peschiera Borromeo, MI),
+ricavate dalla mappa di OpenStreetMap il 31 dicembre 2026, semplificate, ruotate e ridotte in scala.
+Dati (c) OpenStreetMap contributors, licenza Open Database License (ODbL) 1.0.
+https://www.openstreetmap.org/copyright - https://opendatacommons.org/licenses/odbl/1-0/
+Il file sanbovio.json e' disponibile alle stesse condizioni.
+Altezze, colori, interni e personaggi sono inventati.

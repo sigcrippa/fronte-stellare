@@ -4,14 +4,14 @@
 const GRU={fam:{n:'Famiglie',c:0xe8894a,q:8},pen:{n:'Pensionati',c:0x8f7fd0,q:7},amb:{n:'Ambientalisti',c:0x4fae62,q:6},com:{n:'Commercianti',c:0xd9a62e,q:5},rag:{n:'Ragazzi',c:0x3fa3d8,q:5},agr:{n:'Agricoltori',c:0xa9744a,q:4}};
 /* ---------- i posti sulla mappa ---------- */
 const SITI={
- sbo:{n:'San Bovio',c:'Peschiera Borromeo',x:9.315,y:45.452,am:'lago',sale:2,soldi:2600,ren:42,ap:0,op:{fam:44,pen:38,amb:33,com:55,rag:58,agr:46},d:'Accanto all’Idroscalo. Case vicine, tanto verde, un comitato già sveglio.',acqua:3,rete:3,seme:11,muro:[0xc98a62,0xe4c79c,0xd8a878,0xefe2cc]},
- rho:{n:'Rho',c:'Area ex industriale',x:9.04,y:45.53,am:'fabbriche',sale:2,soldi:2400,ren:46,ap:0,op:{fam:46,pen:44,amb:40,com:60,rag:56,agr:50},d:'Capannoni dismessi e corrente in abbondanza. Il posto più facile per cominciare.',acqua:2,rete:3,seme:23,muro:[0xd9b48a,0xc9c4ba,0xb98a6a,0xe6dccb]},
- lac:{n:'Lacchiarella',c:'Pianura a sud di Milano',x:9.14,y:45.32,am:'risaie',sale:2,soldi:2700,ren:44,ap:0,op:{fam:48,pen:44,amb:34,com:52,rag:54,agr:26},d:'Risaie e aironi. Gli agricoltori non vogliono perdere i campi.',acqua:3,rete:2,seme:31,muro:[0xd99a72,0xe8c98e,0xc9835e,0xf0e0c0]},
- brg:{n:'Dalmine',c:'Provincia di Bergamo',x:9.61,y:45.65,am:'fiume',sale:3,soldi:3300,ren:66,ap:0,op:{fam:44,pen:42,amb:38,com:58,rag:52,agr:44},d:'Terra di acciaio e di gente pratica. Tre sale server in un colpo solo.',acqua:2,rete:3,seme:47,muro:[0xc9a27c,0xd8cdbb,0xb87858,0xe9d8b8]},
- bre:{n:'Brescia',c:'Periferia sud',x:10.22,y:45.52,am:'fabbriche',sale:3,soldi:3500,ren:70,ap:1,op:{fam:42,pen:40,amb:36,com:57,rag:54,agr:42},d:'Il teleriscaldamento qui è di casa: il calore dei server piace.',acqua:2,rete:3,seme:59,muro:[0xd2a679,0xe6d3ae,0xb9825e,0xcfc6b8]},
- cre:{n:'Cremona',c:'Lungo il Po',x:10.02,y:45.13,am:'fiume',sale:2,soldi:3000,ren:56,ap:1,op:{fam:46,pen:36,amb:36,com:50,rag:52,agr:34},d:'Città di violini: qui il rumore non lo perdona nessuno.',acqua:3,rete:2,seme:67,muro:[0xc77f5a,0xd89a6a,0xe8c79a,0xb86e4e]},
- man:{n:'Mantova',c:'Tra i laghi',x:10.79,y:45.16,am:'lago',sale:3,soldi:3800,ren:78,ap:2,op:{fam:40,pen:36,amb:28,com:48,rag:50,agr:38},d:'Laghi, fior di loto e un panorama che tutti vogliono difendere.',acqua:3,rete:2,seme:73,muro:[0xd08c5e,0xe9cfa2,0xc0785a,0xf0dfc2]},
- val:{n:'Valtellina',c:'Vicino a Sondrio',x:9.87,y:46.165,am:'monti',sale:3,soldi:4200,ren:90,ap:2,op:{fam:42,pen:38,amb:30,com:54,rag:50,agr:36},d:'Aria fresca e corrente dalle dighe. Raffreddare costa pochissimo.',acqua:3,rete:3,seme:83,muro:[0xe9e2d4,0xd8c4a0,0xc9a882,0xefe8da]}};
+ sbo:{n:'San Bovio',c:'Peschiera Borromeo',x:9.315,y:45.452,am:'lago',ope:{parco:[8,66],scuola:[-180,12],campo:[-92,118],park:[100,52],merc:[25,43],piazza:[-107,24],orti:[128,-52],festa:[-27,50],wifi:[-64,50],bus:[-50,23]},sale:2,soldi:3500,ter:900,ren:42,ap:0,op:{fam:44,pen:38,amb:33,com:55,rag:58,agr:46},d:'Il paese vero: la grande area dismessa di via Trieste, di fronte al grill. Idroscalo a ovest, laghetti a est.',acqua:3,rete:3,seme:11,muro:[0xc98a62,0xe4c79c,0xd8a878,0xefe2cc]},
+ rho:{n:'Rho',c:'Area ex industriale',x:9.04,y:45.53,am:'fabbriche',sale:2,soldi:3050,ter:650,ren:46,ap:0,op:{fam:46,pen:44,amb:40,com:60,rag:56,agr:50},d:'Capannoni dismessi e corrente in abbondanza. Il posto più facile per cominciare.',acqua:2,rete:3,seme:23,muro:[0xd9b48a,0xc9c4ba,0xb98a6a,0xe6dccb]},
+ lac:{n:'Lacchiarella',c:'Pianura a sud di Milano',x:9.14,y:45.32,am:'risaie',sale:2,soldi:3500,ter:800,ren:44,ap:0,op:{fam:48,pen:44,amb:34,com:52,rag:54,agr:26},d:'Risaie e aironi. Gli agricoltori non vogliono perdere i campi.',acqua:3,rete:2,seme:31,muro:[0xd99a72,0xe8c98e,0xc9835e,0xf0e0c0]},
+ brg:{n:'Dalmine',c:'Provincia di Bergamo',x:9.61,y:45.65,am:'fiume',sale:3,soldi:4250,ter:950,ren:66,ap:0,op:{fam:44,pen:42,amb:38,com:58,rag:52,agr:44},d:'Terra di acciaio e di gente pratica. Tre sale server in un colpo solo.',acqua:2,rete:3,seme:47,muro:[0xc9a27c,0xd8cdbb,0xb87858,0xe9d8b8]},
+ bre:{n:'Brescia',c:'Periferia sud',x:10.22,y:45.52,am:'fabbriche',sale:3,soldi:4500,ter:1000,ren:70,ap:1,op:{fam:42,pen:40,amb:36,com:57,rag:54,agr:42},d:'Il teleriscaldamento qui è di casa: il calore dei server piace.',acqua:2,rete:3,seme:59,muro:[0xd2a679,0xe6d3ae,0xb9825e,0xcfc6b8]},
+ cre:{n:'Cremona',c:'Lungo il Po',x:10.02,y:45.13,am:'fiume',sale:2,soldi:3850,ter:850,ren:56,ap:1,op:{fam:46,pen:36,amb:36,com:50,rag:52,agr:34},d:'Città di violini: qui il rumore non lo perdona nessuno.',acqua:3,rete:2,seme:67,muro:[0xc77f5a,0xd89a6a,0xe8c79a,0xb86e4e]},
+ man:{n:'Mantova',c:'Tra i laghi',x:10.79,y:45.16,am:'lago',sale:3,soldi:5000,ter:1200,ren:78,ap:2,op:{fam:40,pen:36,amb:28,com:48,rag:50,agr:38},d:'Laghi, fior di loto e un panorama che tutti vogliono difendere.',acqua:3,rete:2,seme:73,muro:[0xd08c5e,0xe9cfa2,0xc0785a,0xf0dfc2]},
+ val:{n:'Valtellina',c:'Vicino a Sondrio',x:9.87,y:46.165,am:'monti',sale:3,soldi:5300,ter:1100,ren:90,ap:2,op:{fam:42,pen:38,amb:30,com:54,rag:50,agr:36},d:'Aria fresca e corrente dalle dighe. Raffreddare costa pochissimo.',acqua:3,rete:3,seme:83,muro:[0xe9e2d4,0xd8c4a0,0xc9a882,0xefe8da]}};
 /* ---------- cosa si costruisce in cantiere ----------
    g = lotto grande, t = secondi di lavoro, r = rumore a lavori finiti, e = umore a fine lavori */
 const EDI={
@@ -40,17 +40,19 @@ const OPE={
  orti:{n:'Orti dei nonni',p:100,t:9,x:69,z:53,d:'Pomodori, zucchine e chiacchiere',e:{pen:10,amb:4,rag:-3}},
  merc:{n:'Mercato contadino',p:130,t:10,x:86,z:53,d:'Formaggi e verdure a chilometro zero',e:{agr:12,amb:3,com:-7}},
  wifi:{n:'Fibra gratis per tutti',p:190,t:8,x:93.5,z:20,d:'Internet velocissimo in ogni casa',e:{rag:10,com:7,pen:-5}},
+ bus:{n:'Linea dell’autobus',p:170,t:8,x:45,z:38.5,d:'Una corsa ogni dieci minuti, fino a Milano',e:{rag:8,pen:7,com:4,amb:4}},
  festa:{n:'Festa di paese',p:80,t:4,x:77,z:20,d:'Musica e salamelle. Si può rifare',rip:75,e:{fam:3,rag:4,com:4,pen:-3,amb:-1}}};
 /* ---------- promesse: si mantengono costruendo, o si pagano care ---------- */
 const PRO={
- notte:{n:'Niente lavori di notte',g:'pen'},
- bosco:{n:'Un bosco attorno al cantiere',g:'amb',k:'bosco'},
- barr:{n:'Una barriera contro il rumore',g:'fam',k:'barr'},
- fc:{n:'Il calore dei server alle case',g:'pen',k:'fc'},
- campo:{n:'Un campo da calcio',g:'rag',k:'campo'},
- scuola:{n:'Una scuola nuova',g:'fam',k:'scuola'},
- merc:{n:'Un mercato per i contadini',g:'agr',k:'merc'},
- uff:{n:'Uffici con posti di lavoro',g:'com',k:'uff'}};
+ notte:{c:'Silenzio di notte',b:'il silenzio di notte',n:'Niente lavori di notte',g:'pen'},
+ bosco:{c:'Un bosco',b:'il bosco',n:'Un bosco attorno al cantiere',g:'amb',k:'bosco'},
+ barr:{c:'Barriera antirumore',b:'la barriera',n:'Una barriera contro il rumore',g:'fam',k:'barr'},
+ fc:{c:'Calore alle case',b:'il calore nelle case',n:'Il calore dei server alle case',g:'pen',k:'fc'},
+ campo:{c:'Campo da calcio',b:'il campo da calcio',n:'Un campo da calcio',g:'rag',k:'campo'},
+ scuola:{c:'Scuola nuova',b:'la scuola',n:'Una scuola nuova',g:'fam',k:'scuola'},
+ merc:{c:'Mercato contadino',b:'il mercato',n:'Un mercato per i contadini',g:'agr',k:'merc'},
+ uff:{c:'Posti di lavoro',b:'il lavoro per noi',n:'Uffici con posti di lavoro',g:'com',k:'uff'},
+ bus:{c:'Più autobus',b:'l’autobus ogni dieci minuti',n:'Una linea dell’autobus potenziata',g:'rag',k:'bus'}};
 /* ---------- le domande in assemblea ---------- */
 const DOM=[
  {g:'pen',f:1,c:'Nonna Pina',t:'Io alle nove vado a letto. Con le vostre ruspe chi dorme più?',r:[['Di notte il cantiere si ferma, parola mia.',{pen:9,fam:4},0,'notte'],['Le regalo i doppi vetri!',{pen:5,amb:-2},60],['Il progresso fa un po’ di rumore, signora.',{pen:-10,com:2}]]},
@@ -77,5 +79,16 @@ const SAB={
  gru:{n:'Gru manomessa',d:'La gru non si muove più',x:16.6,z:-2.2,p:70,fer:.35},
  gomma:{n:'Gomma bucata',d:'Il camion blocca l’ingresso',x:27.5,z:15.4,p:25,fer:.55},
  vern:{n:'Scritte sulla recinzione',d:'Il paese ride, tu un po’ meno',x:-12,z:22.8,p:15,fer:0,op:-1}};
+/* chi guida il comitato, posto per posto: tratta con te prima di ogni voto */
+const CAPO={sbo:{n:'Roxanne',r:'Presidente del comitato No Data Center',
+ ap:['“San Bovio non è in vendita. Ma so ascoltare: mi dia una cosa concreta e ne parliamo.”','“Ci rivediamo. Io le promesse me le segno tutte. Oggi cosa porta al paese?”','“Siamo all’ultimo voto. Se vuole il mio sì, deve meritarselo.”'],
+ ok:'“Va bene. Ma la tengo d’occhio, un mattone alla volta.”',nì:'“Verrò con il casco e con mille domande.”',no:'“Ah sì? Allora ci vediamo al cancello!”',
+ gr:['San Bovio non si tocca!','Dov’è finito il nostro prato?','Io le promesse me le segno!','Avanti, che qui non passa nessuno!']}};
+/* la trattativa per il terreno: chi risponde e come */
+const TER={su:['“Il terreno è di tutti. Il prezzo è {A}. Ma i soldi non bastano: cosa fa per il paese?”'],
+ poco:['“Con questa cifra non ci compro neanche le panchine.”','“Mi sta offrendo le briciole.”','“Per quel prezzo ci tengo le erbacce.”'],
+ pro:['“I soldi li vedo. E per la gente, cosa resta?”','“Un assegno non pianta alberi. Prometta qualcosa.”','“E al paese cosa racconto? Che ho incassato?”'],
+ quasi:['“Ci siamo quasi. Un passo ancora.”','“Mi convinca del tutto.”'],
+ manca:'“Senza {b} da qui non passa.”',si:'“Affare fatto. Ma ogni promessa finisce a verbale.”',via:'“Basta così. Intanto un’altra azienda ha chiamato: il prezzo sale.”'};
 const SCUSE=['“Volevo solo dormire!”','“Mi ha mandato mia nonna.”','“Pensavo fosse il campetto.”','“Il ronzio mi perseguita.”','“Ero venuto a vedere la gru.”','“Cercavo il mio gatto. Con le pinze.”'];
 const SLOG=['NO DATA CENTER','VOGLIO DORMIRE','PIÙ ALBERI\nMENO SERVER','GIÙ LE MANI\nDAL PRATO','E L’ACQUA?','SÌ AL LAVORO','FIBRA\nPER TUTTI','BASTA CAMION'];
