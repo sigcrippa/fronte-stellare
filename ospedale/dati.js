@@ -41,7 +41,7 @@ const MAC={
  lin:{n:'Acceleratore lineare',p:240000,kw:90,fe:14500,te:9},cyb:{n:'Radiochirurgia robotica',p:330000,kw:80,fe:19000,te:11},
  ang:{n:'Angiografo',p:115000,kw:100,fe:8800,te:9}};
 const ACC={ini:{n:'Iniettore di mezzo di contrasto',p:16000,b:.25},pen:{n:'Pensili e sala integrata',p:38000,b:.25},pol:{n:'Poligrafo',p:28000,b:.35}};
-const EST={hall:{n:'Hall d’ingresso',p:38000,li:4,st:40,q:5,d:'Un ingresso accogliente. Poi diventa la hall del futuro.'},via:{n:'Strada interna',p:12000,li:5,st:10,q:2,d:'Oggi è uno sterrato. Migliorala fino al viale con la navetta.'},amb:{n:'Ambulanze',p:26000,li:15,st:160,d:'Portano pazienti al pronto soccorso.'},par:{n:'Parcheggio',p:16000,li:9,st:20,q:5,d:'Sosta a pagamento. Se lo potenzi diventa un silos.'},gia:{n:'Giardino',p:14000,li:13,st:15,q:7,d:'Verde e panchine per chi aspetta.'},eli:{n:'Eliporto',p:260000,li:21,st:300,d:'Elisoccorso per i traumi più gravi.'}};
+const EST={mer:{n:'Scarico merci',p:18000,li:7,st:30,q:3,d:'Furgoni con farmaci, pasti e biancheria. Costi più bassi dell’8%.'},hall:{n:'Hall d’ingresso',p:38000,li:4,st:40,q:5,d:'Un ingresso accogliente. Poi diventa la hall del futuro.'},via:{n:'Strada interna',p:12000,li:5,st:10,q:2,d:'Oggi è uno sterrato. Migliorala fino al viale con la navetta.'},amb:{n:'Ambulanze',p:26000,li:15,st:160,d:'Portano pazienti al pronto soccorso.'},par:{n:'Parcheggio',p:16000,li:9,st:20,q:5,d:'Sosta a pagamento. Se lo potenzi diventa un silos.'},gia:{n:'Giardino',p:14000,li:13,st:15,q:7,d:'Verde e panchine per chi aspetta.'},eli:{n:'Eliporto',p:260000,li:21,st:300,d:'Elisoccorso per i traumi più gravi.'}};
 /* i consigli della dott.ssa Camilla: t = tipo (r reparto, m macchina, c curati, e esterno, p piano, a moduli) */
 const STORIA=[
  {t:'r',k:'acc',s:'Benvenuto! Partiamo dalle basi: ai pazienti serve qualcuno che li accolga. Costruisci l’accettazione.',e:4000},
@@ -80,6 +80,7 @@ const STORIA=[
 const UNISCI={acc:'Grande accettazione',att:'Grande sala d’attesa',deg:'Reparto di degenza',rec:'Grande recovery',men:'Grande mensa',ps:'Grande pronto soccorso',ti:'Grande terapia intensiva',lab:'Grande laboratorio',amb:'Poliambulatorio SSN',sol:'Poliambulatorio solventi',amm:'Grande amministrazione',bio:'Grande biobanca',far:'Grande farmacia',ing:'Grande ingegneria clinica'};
 /* ingresso e strada: anche loro crescono a gradini */
 const HALL=[null,{n:'Hall d’ingresso',ar:1.06},{n:'Hall del futuro',p:220000,ar:1.18,q:10,d:'Marmo, cascata, palme e robot di accoglienza'}],VIA=[{n:'Sterrato',ar:1},{n:'Strada battuta',ar:1.03},{n:'Strada asfaltata',p:45000,ar:1.07,q:2,d:'Marciapiedi e lampioni'},{n:'Viale con navetta',p:150000,ar:1.14,q:5,d:'Palme, ciclabile e navetta elettrica'}];
+const MERCI=[null,{n:'Scarico merci',ar:1},{n:'Magazzino automatico',p:90000,ar:1,q:4,d:'Robot e nastro: il doppio delle consegne'}];
 /* il parcheggio: posti, prezzo per arrivarci, arrivi in piu' */
 const SILOS=[null,{n:'Parcheggio',po:10,ar:1.12},{n:'Silos a due piani',po:26,p:65000,ar:1.2},{n:'Silos a quattro piani',po:42,p:160000,ar:1.3}];
 const SOSTA=[{n:'Gratis',e:0,ar:1.06,q:3},{n:'Normale',e:120,ar:1,q:0},{n:'Cara',e:240,ar:.88,q:-4}];
