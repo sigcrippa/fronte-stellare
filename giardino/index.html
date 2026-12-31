@@ -16,7 +16,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#8fb3c8}
 body{color:var(--ink);color-scheme:light;font:500 14px/1.35 Figtree,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 button{font:inherit;color:inherit;border:0;padding:0;background:none;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid #2f7fb8;outline-offset:2px}button:disabled{cursor:default}
 h1,h2,h3{font-weight:700;line-height:1.05;margin:0;letter-spacing:-.02em}h2{font-size:22px}h3{font-size:16px;margin-top:6px}p{margin:0}b{font-weight:700}
-#sta{position:fixed;left:0;top:0;transform-origin:0 0;overflow:hidden}
+#sta{position:fixed;left:0;top:0;width:100%;height:100%;transform-origin:0 0;overflow:hidden}
 #sta.gir{--sl:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-left,0px)}
 #c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .ve{background:var(--ca);box-shadow:0 4px 16px #0f1c2433}svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:18px;height:18px;flex:none}
@@ -65,5 +65,5 @@ header{display:flex;justify-content:space-between;align-items:center;gap:8px}hea
 <div id="cos" class="hud ve" hidden></div><div id="pan" class="hud ve" hidden></div><div id="sch2" class="hud ve" hidden></div>
 <div id="at" class="ve"></div><div id="ab" class="ve" hidden></div>
 <div id="velo"><div><h1>Non nel mio giardino!</h1><p>Scaldo i motori delle ruspe…</p></div></div></div>
-<script src="three.min.js?v=1"></script><script src="base.js?v=1"></script><script src="nucleo.js?v=1"></script><script src="persone.js?v=1"></script><script src="dati.js?v=1"></script><script src="musica.js?v=1"></script><script src="mondo.js?v=1"></script><script src="cantiere.js?v=1"></script><script src="gente.js?v=1"></script><script src="assemblea.js?v=1"></script><script src="mappa.js?v=1"></script><script src="gioco.js?v=1"></script>
+<script>addEventListener('error',e=>{const p=document.querySelector('#velo p');if(p&&!document.getElementById('velo').hidden)p.textContent='Questo dispositivo non riesce a mostrare il 3D. Prova a chiudere altre app o ad aprire il gioco con un altro browser.'})</script><script src="three.min.js?v=1"></script><script src="base.js?v=1"></script><script src="nucleo.js?v=1"></script><script src="persone.js?v=1"></script><script src="dati.js?v=1"></script><script src="musica.js?v=1"></script><script src="mondo.js?v=1"></script><script src="cantiere.js?v=1"></script><script src="gente.js?v=1"></script><script src="assemblea.js?v=1"></script><script src="mappa.js?v=1"></script><script src="gioco.js?v=1"></script>
 </body></html>
