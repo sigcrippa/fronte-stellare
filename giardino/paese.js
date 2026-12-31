@@ -10,7 +10,6 @@ const LAVO={
  campo:{n:'Campo da calcio',t:34,z:34,l:[14,9],g:{rag:12,fam:4},f:['“Un campo da calcio vero, con le porte e i fari.”'],no:'Ragazzi, non si vende la partita.',ch:/camp|calcio|pallon|port/},
  piazza:{n:'Fontana in piazza',t:28,z:26,l:[8.4,8],g:{com:9,pen:7},f:['“Una fontana in piazza, con i giochi d’acqua.”'],no:'L’acqua la vogliamo nei campi, non nella fontana.',ch:/fontan|piazz|acqua/},
  orti:{n:'Orti dei nonni',t:24,z:24,l:[9,6.4],g:{pen:10,agr:5},f:['“Sei orti nuovi per i pensionati, con la casetta degli attrezzi.”'],no:'I pomodori non parlano, ma se parlassero direbbero no.',ch:/ort[io]|pomodor|zucchin|nonn/},
- merc:{n:'Mercato contadino',t:22,z:24,l:[9,4.6],g:{agr:11,com:3},f:['“Un mercato coperto per i contadini della zona.”'],no:'Al mercato si vendono le mele, non il paese.',ch:/mercat|contadin|banc/},
  bus:{n:'Linea dell’autobus',t:20,z:26,g:{rag:8,pen:7},f:['“L’autobus ogni dieci minuti, fino a Milano.”'],no:'A piedi ci arriviamo lo stesso, con la schiena dritta.',ch:/autobus|bus|corsa|milano/}};
 const lavC=g=>g.lav||(g.lav={}),haL=(g,k)=>!!lavC(g)[k]||g.ope&&g.ope[k]!=null,fattiL=g=>Object.values(lavC(g)).filter(l=>l.ok).length;
 /* strade del posto: punti [x,z,dx,dz,distanza] con larghezza */
