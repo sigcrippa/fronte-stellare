@@ -1,0 +1,1 @@
+{"name": "Sudoku in fiore", "short_name": "Sudoku", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#bfe6f5", "theme_color": "#bfe6f5", "lang": "it", "icons": [{"src": "icon-180.png", "sizes": "180x180", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}]}
