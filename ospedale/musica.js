@@ -46,7 +46,7 @@ function battuta(b,n,t0){const s16=60/b.bpm/4,q=b.a[n%8],pr=b.a[(n+1)%8],fr=(n/8
  return s16*16}
 /* ---------- regia ---------- */
 const musVoglio=()=>MUS.on??((modo=='gioco'?G.muto:P0&&P0.muto)?0:1);
-const scelta=()=>{if(modo=='menu')return'alba';if(buio>2)return'buio';if(vp==9)return'sotto';return null};
+const scelta=()=>{if(modo=='menu')return'alba';if(buio>2||EMG.on)return'buio';if(mappa)return'alba';if(vp==9)return'sotto';return null};
 const scaletta=()=>{const g=(G.st||[]).length;return g>=16||(G.ext||{}).hall>1?['hall','corsia','vetro','camici','passi']:g>=6?['corsia','vetro','passi','camici']:['vetro','passi','corsia']};
 function nuovoBrano(k){MUS.br=BRANI[k];MUS.p=0}
 function prossimo(){const l=scaletta(),i=l.indexOf(MUS.ult);MUS.ult=l[(i+1)%l.length];nuovoBrano(MUS.ult);sfuma(1)}
