@@ -5,15 +5,26 @@ const T=THREE,{B,U,cucito,std,tela,tex}=MONDO,PI=Math.PI;
 
 // ---------- personaggi ----------
 const POSA=`attribute vec4 aW;attribute float aH;attribute vec4 iA;attribute vec4 iB;varying vec4 vFx;uniform float uT;
+#ifdef EROE
+uniform float uPosa;
+#endif
 vec3 rx(vec3 p,float y,float a){float c=cos(a),s=sin(a);p.y-=y;return vec3(p.x,c*p.y-s*p.z+y,s*p.y+c*p.z);}
 void posa(inout vec3 p,inout vec3 n){float ph=iA.x,am=iA.y;
 #if MODO==1
  float sd=p.x>0.?1.:-1.,f=ph+(sd>0.?0.:3.14159),L=sin(f),ra=iA.z;
  float a=(.08+max(0.,cos(f))*1.0)*am*aW.y;p=rx(p,.48,a);n=rx(n,0.,a);
  a=-L*.62*am*aW.x;p=rx(p,.92,a);n=rx(n,0.,a);
- a=mix(-.35-.45*am,-.3-.2*sin(ph+sd),ra)*aW.w;p=rx(p,1.14,a);n=rx(n,0.,a);
+ a=mix(-.35-.45*am,-.3-.2*sin(ph+sd),ra);
+#ifdef EROE
+ a=mix(a,sd>0.?-1.62+.05*sin(ph*2.):-.42,uPosa);
+#endif
+ a*=aW.w;p=rx(p,1.14,a);n=rx(n,0.,a);
  a=mix(L*.55*am,-1.2+.16*sin(ph*.7+sd*1.4),ra)*aW.z;if(sd>0.)a-=iB.y*aW.z*2.;p=rx(p,1.42,a);n=rx(n,0.,a);
- a=(.10*sin(ph*.5+iB.w*6.)*ra+.05)*aH;p=rx(p,1.5,a);p.x+=ra*.05*sin(ph*.5)*aH;
+ a=(.10*sin(ph*.5+iB.w*6.)*ra+.05)*aH;p=rx(p,1.5,a);
+#ifdef EROE
+ {float g=uPosa*aH*(.16+.10*sin(ph*.8)),gc=cos(g),gs=sin(g);p=vec3(gc*p.x+gs*p.z,p.y,gc*p.z-gs*p.x);n=vec3(gc*n.x+gs*n.z,n.y,gc*n.z-gs*n.x);p.z+=uPosa*.006*sin(ph*2.)*smoothstep(1.,1.25,p.y)*(1.-aH);}
+#endif
+ p.x+=ra*.05*sin(ph*.5)*aH;
  p.y+=abs(cos(ph))*.045*am;p.x+=sin(ph)*.03*ra*p.y;
  a=iB.z*smoothstep(.0,1.,p.y);p=rx(p,.3,a);n=rx(n,0.,a);
 #elif MODO==2
@@ -24,6 +35,7 @@ void posa(inout vec3 p,inout vec3 n){float ph=iA.x,am=iA.y;
  float w=sin(ph*1.3+p.x*4.)*.06+cos(ph+p.z*4.)*.06;p*=vec3(1.+w,1.-w*1.6+.08*sin(ph*2.),1.+w);
 #endif
 }`;
+const O_POSA={value:0};
 const leggi=s=>{const b=Uint8Array.from(atob(s),c=>c.charCodeAt(0)),d=new DataView(b.buffer),n=d.getUint32(0,true),m=d.getUint32(4,true);
   const P=new Float32Array(n*3),N=new Float32Array(n*3),C=new Float32Array(n*3),M=new Float32Array(n*3),Wt=new Float32Array(n*4),H=new Float32Array(n),L=v=>{v/=255;return v<.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};
   for(let i=0,o=8;i<n;i++,o+=20){for(let k=0;k<3;k++){P[i*3+k]=d.getInt16(o+k*2,true)/8000;N[i*3+k]=d.getInt8(o+6+k)/127;C[i*3+k]=L(b[o+9+k])}
@@ -33,11 +45,11 @@ const leggi=s=>{const b=Uint8Array.from(atob(s),c=>c.charCodeAt(0)),d=new DataVi
 class Folla{ // tante copie animate con una sola chiamata
   constructor(scena,nome,modo,cap,felpa){const g=leggi(MODELLI[nome]);this.cap=cap;this.n=0;
     this.a=new T.InstancedBufferAttribute(new Float32Array(cap*4),4);this.b=new T.InstancedBufferAttribute(new Float32Array(cap*4),4);this.a.setUsage(35048);this.b.setUsage(35048);g.setAttribute('iA',this.a);g.setAttribute('iB',this.b);
-    const mat=cucito(new T.MeshStandardMaterial({vertexColors:true,envMapIntensity:.7,defines:{MODO:modo}}),{id:'folla'+modo+(felpa?'f':''),vh:POSA+(felpa?'\nvarying vec3 vR,vRn;varying float vRa;':''),u:felpa?{tF:{value:felpa}}:null,posa:1,k:2.3,em:1.5,vm:'vFx=vec4(iB.x,iA.w,iB.w,0.);'+(felpa?'vR=position;vRn=normal;vRa=aW.z;':''),fh:'varying vec4 vFx;'+(felpa?'varying vec3 vR,vRn;varying float vRa;uniform sampler2D tF;':''),
-      fc:(felpa?`if(vRa<.45&&vR.y>1.&&vR.y<1.42&&abs(vRn.z)>.25){float av=step(0.,vRn.z);vec2 fu=vec2(av>.5?(vR.x+.21)/.42*.5:.5+(.21-vR.x)/.42*.5,(vR.y-1.)/.84+.5);vec4 ft=texture2D(tF,fu);diffuseColor.rgb=mix(diffuseColor.rgb,ft.rgb,ft.a);}if(vR.y>1.56&&vR.y<1.80&&abs(vR.x)<.105&&vRn.z>.12){vec4 ft=texture2D(tF,vec2((vR.x+.105)/.21*.5,(vR.y-1.56)/.48));diffuseColor.rgb=mix(diffuseColor.rgb,ft.rgb,ft.a);}`:'')+`diffuseColor.rgb*=.86+.28*fract(vFx.z*7.3);float dn=texture2D(tR,vUW.xy*.9+vUW.z*.7).r;if(dn<vFx.x*1.15-.08)discard;`,
+    const mat=cucito(new T.MeshStandardMaterial({vertexColors:true,envMapIntensity:.7,defines:{MODO:modo,...(felpa?{EROE:1}:{})}}),{id:'folla'+modo+(felpa?'f':''),vh:POSA+(felpa?'\nvarying vec3 vR,vRn;varying float vRa;':''),u:felpa?{tF:{value:felpa},uPosa:O_POSA}:null,posa:1,k:2.3,em:1.5,vm:'vFx=vec4(iB.x,iA.w,iB.w,0.);'+(felpa?'vR=position;vRn=normal;vRa=aW.z;':''),fh:'varying vec4 vFx;'+(felpa?'varying vec3 vR,vRn;varying float vRa;uniform sampler2D tF;':''),
+      fc:(felpa?`if(vRa<.45&&vR.y>1.&&vR.y<1.42&&abs(vRn.z)>.25){float av=step(0.,vRn.z);vec2 fu=vec2(av>.5?(vR.x+.21)/.42*.5:.5+(.21-vR.x)/.42*.5,(vR.y-1.)/.84+.5);vec4 ft=texture2D(tF,fu);diffuseColor.rgb=mix(diffuseColor.rgb,ft.rgb,ft.a);}if(vRa<.45||vR.y>.95){float bl=diffuseColor.b-diffuseColor.r;diffuseColor.rgb*=1.-.10*step(.08,bl)*(.5+.5*sin(vR.x*900.))*(.5+.5*sin(vR.y*900.));}`:'')+`diffuseColor.rgb*=.86+.28*fract(vFx.z*7.3);float dn=texture2D(tR,vUW.xy*.9+vUW.z*.7).r;if(dn<vFx.x*1.15-.08)discard;`,
       fe:`float ri=pow(1.-max(dot(normalize(vNormal),normalize(vViewPosition)),0.),3.);totalEmissiveRadiance+=vec3(.35,.6,.7)*ri*.3+vec3(1.,.95,.85)*vFx.y*.6;if(vFx.x>0.)totalEmissiveRadiance+=vec3(.25,1.,.55)*3.*smoothstep(.16,0.,dn-vFx.x*1.15+.08);`});
     mat.defines.MODO=modo;this.m=new T.InstancedMesh(g,mat,cap);this.m.frustumCulled=false;this.m.receiveShadow=true;this.m.instanceMatrix.setUsage(35048);
-    const dm=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});dm.defines={MODO:modo};dm.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader=POSA+'\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 uP=position,uN=vec3(0.,1.,0.);posa(uP,uN);vec3 transformed=uP;vFx=vec4(0.);')};dm.customProgramCacheKey=()=>'ombra'+modo;
+    const dm=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});dm.defines={MODO:modo,...(felpa?{EROE:1}:{})};dm.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{uPosa:O_POSA});s.vertexShader=POSA+'\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 uP=position,uN=vec3(0.,1.,0.);posa(uP,uN);vec3 transformed=uP;vFx=vec4(0.);')};dm.customProgramCacheKey=()=>'ombra'+modo+(felpa?'f':'');
     this.m.customDepthMaterial=dm;this.m.castShadow=true;scena.add(this.m)}
   via(){this.n=0}
   metti(x,y,z,rot,s,ph,amp,alza,lampo,diss,colpo,inclina,seme,rz=0){if(this.n>=this.cap)return;const i=this.n++,e=this.m.instanceMatrix.array,o=i*16,c=Math.cos(rot)*s,q=Math.sin(rot)*s;
@@ -153,5 +165,5 @@ function icone(r,env){const s=new T.Scene();s.environment=env;s.background=null;
   const N=176,rt=new T.WebGLRenderTarget(N,N,{samples:4});rt.texture.colorSpace=T.SRGBColorSpace;const out={},px=new Uint8Array(N*N*4);r.setClearColor(0,0);
   for(const k in OG){const m=new T.Mesh(forma(k),mat);if(k==='cac'||k==='chi'){m.rotation.set(-1.1,.0,.75,'ZXY')}else m.rotation.y=-.25;s.add(m);r.setRenderTarget(rt);r.clear();r.render(s,cam);r.readRenderTargetPixels(rt,0,0,N,N,px);const c=tela(N,N,g=>{const d=g.createImageData(N,N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const a=((N-1-y)*N+x)*4,b=(y*N+x)*4,al=px[a+3]/255||1;for(let q=0;q<3;q++){const v=Math.min(1,px[a+q]/255/al);d.data[b+q]=(v<.0031308?v*12.92:1.055*Math.pow(v,1/2.4)-.055)*255}d.data[b+3]=px[a+3]}g.putImageData(d,0,0)});out[k]=c.toDataURL();s.remove(m);m.geometry.dispose()}
   r.setRenderTarget(null);rt.dispose();r.setClearColor(0x05080a,1);return out}
-return{Folla,Particelle,Copie,Fulmini,Numeri,Resa,forma,formaMac,OG,MAC,matAura,matVortice,matNebbia,matAnello,matGiro,matRaggio,piano,icone}
+return{uPosa:O_POSA,Folla,Particelle,Copie,Fulmini,Numeri,Resa,forma,formaMac,OG,MAC,matAura,matVortice,matNebbia,matAnello,matGiro,matRaggio,piano,icone}
 })();
