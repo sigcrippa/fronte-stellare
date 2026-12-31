@@ -2,7 +2,7 @@
 const EMG={on:0},MXT=[['Incidente in autostrada','Nebbia fitta, molte auto coinvolte.'],['Incendio in fabbrica','Operai da controllare e intossicati.'],['Treno bloccato in galleria','Passeggeri con malori e contusioni.'],['Crollo in un cantiere','Traumi in arrivo da tutta la zona.'],['Tribuna affollata allo stadio','Tante persone da visitare insieme.']],TRI=[['Rosso',0xe0453a,13],['Giallo',0xf0b52e,24],['Verde',0x3fae6a,38]];
 let tMx=170;const mxOk=()=>tiene('ps')&&G.ext.amb,mxCon=()=>G.st.filter(r=>r.k=='ps').length;
 /* ogni tanto Camilla la propone; dal menu si puo' fare un'esercitazione */
-function maxiV(dt){if(modo!='gioco')return;if(!EMG.on){if(mxOk()&&!mappa&&!edita&&!posa&&!lv&&!EMG.chi){tMx-=dt/vel;if(tMx<0){tMx=90;proponi()}}return}
+function maxiV(dt){if(modo!='gioco')return;if(!EMG.on){if(mxOk()&&!mappa&&!edita&&!posa&&!lv&&!ED&&!PIA_&&!EMG.chi){tMx-=dt/vel;if(tMx<0){tMx=90;proponi()}}return}
  const m=EMG;m.t-=dt;m.b=Math.max(0,m.b-dt);if(m.am<m.na){m.ta-=dt;if(m.ta<0&&mezziV.filter(q=>q.t=='amb'&&q.s<3).length<3){m.ta=5.5;const i=m.am++,g=mezzo('amb'+i%6,ambulanza);if(mezziV.some(q=>q.g==g)){m.am--;m.ta=1;return}g.position.set(-90,-.05,24.9);g.rotation.y=PI/2;g.pa=0;apri(g,0);FUO.add(g);const ax=AX+(i%2?2.2:-2.2);mezziV.push({t:'amb',g,s:0,ax,mx:15,v:14,ff:m.lista.splice(0,3),vi:[...ENTRA(ax),[ax,14],[ax,2.7]]})}}
  for(const p of m.vivi)if(!p.mxf){if(p.st=='coda'&&!(p.tun&&p.via.length)||p.st=='va'&&p.f==p.ro?.f&&p.via.length<2){p.mxt-=dt;if(p.mxt<0){p.mxf=2;const v=p.ro&&ST[p.ro.id],i=v?v.coda.indexOf(p):-1;if(i>=0)v.coda.splice(i,1);bolla(p,'Trasferito','no');esci(p,p.ro)}}}
  const fin_=m.vivi.length==m.n&&m.vivi.every(p=>p.mxf);if(m.t<0||fin_)fineMx();else mxHud()}
