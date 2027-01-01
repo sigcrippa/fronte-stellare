@@ -4,7 +4,7 @@
 const opp=()=>!!G&&G.mo=='opp',eo=n=>Math.round(n).toLocaleString('it-IT')+' €';
 /* ---------- specialisti: si addestra un abitante del paese ---------- */
 const SPE={
- con:{n:'Contadina',chi:'Teresa',p:120,d:'Guida i trattori. Al secondo livello porta le capre'},
+ con:{n:'Contadina',chi:'Teresa',p:120,d:'Guida i trattori e porta le capre'},
  idr:{n:'Idraulico',chi:'Beppe',p:140,d:'Conosce ogni tubo che entra in cantiere'},
  ele:{n:'Elettricista',chi:'Walter',p:150,d:'Sa quale interruttore spegne tutto'},
  dro:{n:'Pilota di droni',chi:'Kevin',p:160,d:'Li fa ballare attorno alla gru'},
@@ -21,7 +21,7 @@ const AZI={
  picc:{n:'Presidio al cancello',p:60,du:40,v:.6,cd:50,d:'I camion passano a fatica',po:[-8,24]},
  nonne:{n:'Pranzo delle nonne',p:110,du:30,v:.25,cd:75,d:'Lasagne per tutti gli operai. Poi chi lavora più?',e:{pen:-2,com:-2},po:[-14,14.5]},
  tratt:{n:'Trattori in strada',sp:'con',p:170,du:44,v:.3,cd:75,so:8,d:'Tre trattori davanti al cancello',e:{agr:-4},po:[1,26]},
- capre:{n:'Capre in libertà',sp:'con',lv:2,p:150,du:34,v:.35,cd:80,so:6,d:'Dodici capre nel cantiere. Buona fortuna',e:{rag:-3,agr:-2},po:[8,13]},
+ capre:{n:'Capre in libertà',sp:'con',p:150,du:34,v:.35,cd:80,so:6,d:'Dodici capre nel cantiere. Buona fortuna',e:{rag:-3,agr:-2},po:[8,13]},
  acqua:{n:'Chiudi l’acqua',sp:'idr',p:140,du:34,v:.15,cd:80,so:16,d:'Niente acqua, niente cemento',mi:'tubi',po:[-8,12.5]},
  corr:{n:'Tutto spento',sp:'ele',p:160,du:27,v:.05,cd:85,so:18,d:'Il cantiere resta al buio',mi:'freq',po:[-33,11]},
  droni:{n:'Sciame di droni',sp:'dro',p:170,du:36,v:.4,cd:75,so:10,d:'Volano attorno alla gru, che si ferma',e:{rag:-3},po:[13.6,-2.4]},
@@ -31,7 +31,7 @@ const AZI={
  tar:{n:'Ricorso al giudice',sp:'avv',p:320,du:52,v:0,cd:150,d:'Lavori sospesi finché non si decide',inv:8,at:15,po:[1,21]}};
 /* ---------- potenziamenti della sede ---------- */
 const POT={
- gaz:{n:'Gazebo in piazza',p:130,d:'Più donazioni, sempre'},
+ gaz:{n:'Il camper del comitato',p:130,d:'Più donazioni, sempre'},
  torte:{n:'Torte della domenica',p:110,d:'Le monete in paese valgono di più'},
  salva:{n:'Salvadanaio',p:150,d:'Raccoglie da solo le monete che ti scappano'},
  mega:{n:'Megafoni nuovi',p:120,d:'Petizioni e assemblee convincono di più'},
@@ -69,7 +69,7 @@ function azienda(dt){G.az-=dt;if(G.az>0||G.fine)return;G.az=1.4;if(MON.vec&&!G.d
  const ap=G.ed.filter(b=>!b.ok).length;if(ap<(G.svelti?3:2)){if(messi('sala')<(G.perm<2?1:D().sale))return mettiA('sala');if(!messi('gen'))return mettiA('gen');if(!freddo())return mettiA(['fa','fh','fc'][ra()*3|0]);if(!messi('fib'))return mettiA('fib');if(!messi('uff')&&ra()<.2)return mettiA('uff')}
  if(!ap&&G.perm<3&&avanz()>99.5)return chiama(3);if(G.perm>=3&&avanz()>99.5)persa()}
 function chiama(t){if(foglio()||miniOn()||SB)return;fx('allarme');scheda(`<h2>Assemblea in Comune</h2><p>${{1:'L’azienda chiede il permesso per la prima sala server.',2:'La prima sala è in piedi. Ora ne vogliono un’altra.',3:'Hanno finito. Se passa questo voto, <b>accendono il data center</b>.'}[t]} Convinci la sala a votare no. Il comitato adesso ha il <b>${Math.round(sost())}%</b> dalla sua.</p>`,null,[['Andiamo!','',()=>apriOpp(t)]])}
-function rispondeA(){const r=RISP[G.ri];if(!r||G.al<r[0]||foglio()||miniOn())return;G.ri++;let t=r[2],d=r[3];if(r[1]=='dono'){const l=Object.keys(LAVO).filter(k=>!haL(G,k)),k=l[ra()*l.length|0];if(!k)return;lavoro(k,2);G.vedi=k;const e={};for(const g in LAVO[k].g)e[g]=Math.round(LAVO[k].g[g]*.75);cambia(e);t='L’azienda regala: '+LAVO[k].n.toLowerCase();d='Qualcuno in paese ci casca'}else if(r[1]=='svelti')G.svelti=1;else{G.dif[r[1]]=1;creaDi(r[1])}fx('allarme');avviso(t,d);aggArr();salva()}
+function rispondeA(){if(notte>.3)return;const r=RISP[G.ri];if(!r||G.al<r[0]||foglio()||miniOn())return;G.ri++;let t=r[2],d=r[3];if(r[1]=='dono'){const l=Object.keys(LAVO).filter(k=>!haL(G,k)),k=l[ra()*l.length|0];if(!k)return;lavoro(k,2);G.vedi=k;const e={};for(const g in LAVO[k].g)e[g]=Math.round(LAVO[k].g[g]*.75);cambia(e);t='L’azienda regala: '+LAVO[k].n.toLowerCase();d='Qualcuno in paese ci casca'}else if(r[1]=='svelti')G.svelti=1;else{G.dif[r[1]]=1;creaDi(r[1])}fx('allarme');avviso(t,d);aggArr();salva()}
 /* ---------- il giro del comitato ---------- */
 function comitato(dt,v,att){regione(dt);if(!RG||G!==GC||G.fine||!dt)return;azienda(dt);if(G.att>0)G.att-=dt;
  for(const k in G.eff)if(G.eff[k]>0){G.eff[k]-=dt;if(G.eff[k]<=0){delete G.eff[k];if(k=='corr'&&qui())aggArr();avviso('Finito: '+AZI[k].n.toLowerCase(),'Il cantiere riprende fiato')}}
@@ -81,7 +81,7 @@ function comitato(dt,v,att){regione(dt);if(!RG||G!==GC||G.fine||!dt)return;azien
  /* monete e firme da raccogliere in paese */gT-=dt;if(gT<0&&BO.length<5&&G.com){gT=4+ra()*3.5;const l=NODI.filter(n=>hy(n.x-10,n.z-20)<150),vi=l.filter(n=>vista(n.x,2,n.z,.8)),q=(vi.length?vi:l),n=q[ra()*q.length|0],fi=ra()<.24;if(n)BO.push({x:n.x+(ra()-.5)*5,z:n.z+(ra()-.5)*5,t:17,fi,id:'bo'+(G.nB=(G.nB||0)+1)%9,q:Math.round((16+ra()*16)*(1+.35*lvP('torte'))*(.7+sost()/160))})}
  for(let i=BO.length;i--;){const b=BO[i];b.t-=dt;if(b.t<0){if(lvP('salva')&&!b.fi)G.cas+=b.q*lvP('salva')/3;et(b.id,'','',0,0,0,false);BO.splice(i,1)}}
  if(G.sos>=100)retata();if(G.inv<=.6)vinta();
- /* notte: a volte lavorano lo stesso */if(!G.sr&&ora>20.3&&ora<22){G.sr=1;G.nt=att.length&&ra()<.5?1:0;if(G.nt){cambia({pen:-3,fam:-3});avviso('Lavorano anche di notte!','Il paese si arrabbia, e tu ringrazi')}}else if(G.sr&&ora>6.6&&ora<12){G.sr=0;G.nt=0}}
+ /* notte: a volte lavorano lo stesso */if(!G.sr&&ora>20.3&&ora<22){G.sr=1;G.nt=0;if(!G.nV){G.nV=1;if(att.length)avviso('Di notte il cantiere è fermo','È la regola. Tieni gli occhi aperti')}G.fur=att.length&&!(G.att>0)&&ra()<(G.furN?.42:.85)?1:0}else if(G.sr&&ora>6.6&&ora<12){G.sr=0;G.nt=0;G.fur=0}}
 function raccogli(b){const i=BO.indexOf(b);if(i<0)return;BO.splice(i,1);et(b.id,'','',0,0,0,false);G.racc++;if(b.fi){cambia(Object.fromEntries(Object.keys(GRU).map(g=>[g,-1.2])),1);conta('firme');avviso('Nuove firme!','Il comitato cresce');fx('bene')}else{G.cas+=b.q;conta('racc');fx('soldi')}aggH()}
 function retata(){conta('multe');G.sos=30;G.ret++;const m=Math.round(G.cas*.35);G.cas-=m;for(const k in AZI)if(AZI[k].so)G.cd[k]=Math.max(G.cd[k]||0,30);for(const k of['tratt','capre','acqua','corr','droni'])delete G.eff[k];aggArr();cambia(Object.fromEntries(Object.keys(GRU).map(g=>[g,3])));fx('male');scheda(`<h2>Arrivano i vigili</h2><p>Troppe coincidenze, tutte vicino a te. Multa di <b>${eo(m)}</b> e il paese storce il naso. Per un po’ solo mosse pulite.</p>`,'Ho capito')}
 /* ---------- lanciare un'azione ---------- */
@@ -124,7 +124,7 @@ function scenaO(dt){guardieC(dt);const E_=G.eff||{},on=k=>E_[k]>0;TRAI.via();if(
 const _eu=new T3.Euler(),BLU=C(0x8fd4f4);
 /* ---------- etichette ---------- */
 const MON_='<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M12.6 7.4a3.6 3.6 0 100 5.2M6.6 9.2h4M6.6 11h4"/></svg>',FIR_='<svg viewBox="0 0 20 20"><path d="M4 16h12M5 12l7.5-7.5 2 2L7 14l-2.6.6Z"/></svg>';
-function segniO(l){for(let i=0;i<9;i++){const b=BO.find(b=>b.id=='bo'+i);if(b)et(b.id,b.fi?'fi':'mo',b.fi?FIR_+'Firme':MON_+'+'+b.q,b.x,3+Math.sin(T*2.4+i)*.35,b.z,l,()=>raccogli(b))}
+function segniO(l){for(let i=0;i<9;i++){const b=BO.find(b=>b.id=='bo'+i);if(b)et(b.id,b.fi?'fi':'mo',b.fi?FIR_+'Firme':MON_+'+'+b.q,b.x,3+Math.sin(T*2.4+i)*.35,b.z,l&&!(b.fi&&notte>.7),()=>raccogli(b))}
  for(const k in AZI){const a=AZI[k];if(a.po)et('ef'+k,'az2',`${Math.ceil(G.eff[k]||0)} s`,a.po[0],k=='droni'?21:k=='tar'?5.6:3.6,a.po[1],l&&G.eff[k]>0)}}
 /* ---------- barra ---------- */
 function consiglio(){if(G.cda.tar>0)return`Il giudice decide tra ${Math.ceil(G.cda.tar)} s`;if(!G.racc)return'Tocca le monete in paese';if(!Object.keys(G.spe).length&&!Object.keys(G.tr).length)return'Addestra uno specialista';const t=Object.keys(G.tr)[0];if(t&&!G.nA)return`${SPE[t].chi} si addestra: ${Math.ceil(G.tr[t])} s`;if(!G.nA)return'Lancia la prima azione';if(G.att>0)return`Cantiere bloccato dal voto: ${Math.ceil(G.att)} s`;const b=G.ed.filter(b=>!b.ok);return b.length?'Stanno facendo: '+b.map(b=>EDI[b.k].n.toLowerCase()).join(', '):'L’azienda si organizza'}

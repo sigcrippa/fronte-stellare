@@ -18,7 +18,7 @@ Object.assign(AZI,{
  regi:{n:'Mozione in Regione',sp:'avv',lv:2,p:560,du:48,v:.3,cd:280,rg:1,d:'Tutti i cantieri devono rifare le carte'}});
 COMBO.push([['bici','tratt'],'Ingorgo perfetto'],[['conc','nonne'],'Sagra abusiva'],[['mong','scoop'],'Foto dell’anno'],[['semi','api'],'Primavera anticipata'],[['budi','capre'],'Merenda per tutti'],[['grup','conc'],'La gru va a tempo'],[['fant','corr'],'La notte dei lenzuoli'],[['cart','bici'],'Tutti a Cremona'],[['pall','droni'],'Festa in cielo'],[['umar','nonne'],'Il dopolavoro al completo'],[['umar','capre'],'Consigli anche alle capre'],[['pall','nonne'],'Compleanno in cantiere'],[['tunn','corr'],'Sottosopra'],[['dire','conc'],'In onda dal vivo']);
 /* cosa ferma i camion */
-const on_=k=>opp()&&!G.fine&&G.eff[k]>0,bloccata=()=>opp()&&(['tratt','tar','cart','bici','umar'].some(on_)||!!RG&&RG.eff.cami>0),panico=()=>on_('api'),ballano=()=>on_('conc');
+const on_=k=>opp()&&!G.fine&&G.eff[k]>0,bloccata=()=>opp()&&(['tratt','tar','bici','umar'].some(on_)||!!RG&&RG.eff.cami>0),panico=()=>on_('api'),ballano=()=>on_('conc');
 /* ---------- modelli ---------- */
 const biciG=(k,c)=>{for(const z of[-.52,.52]){k.O(O(.34,.035,6,22),0x1a1c1e,0,.36,z,0,PG);k.M(Y(.04,.04,.1,8),0xc9d0d4,0,.36,z,0,0,PG)}k.V(Y(.025,.025,.62,6),c,0,.62,.22,.75);k.V(Y(.025,.025,.62,6),c,0,.6,-.14,-.5);k.V(Y(.025,.025,.6,6),c,0,.84,.06,PG);k.M(Y(.02,.02,.5,6),0xc9d0d4,0,.62,.46,-.2);k.M(Y(.018,.018,.5,6),0x22272b,0,1.02,.42,0,0,PG);k.O(B(.14,.06,.26,.02),0x22272b,0,.92,-.26)},
  budino=(k,r=1)=>{k.V(new T3.LatheGeometry([[0,0],[1.5,0],[1.42,.25],[1.2,1.25],[1.05,1.42],[0,1.5]].map(p=>new T2(p[0]*r,p[1]*r)),36),0xf08aa8,0,0,0);k.V(Y(1.02*r,1.12*r,.12*r,30),0x8a2a3a,0,1.45*r,0);for(let i=0;i<7;i++)k.V(Pz(.1*r,.35*r,4,8),0x8a2a3a,Math.cos(i*.9)*1.14*r,1.2*r,Math.sin(i*.9)*1.14*r);k.V(F(.2*r,14,10),0xd3222e,0,1.66*r,0)},
@@ -51,7 +51,7 @@ const gBan=new T3.PlaneGeometry(1,1,14,4);const banM=(w,x,y,z,ry=0)=>{const m=ne
 /* la sede in paese: cresce con i miglioramenti */
 let SEDE=null;function sede(){if(SEDE){SITO.remove(SEDE);butta(SEDE);SEDE=null}if(!G||!RG)return;const g=SEDE=new T3.Group(),k=kit(),[x,z]=posOpe('merc'),L=q=>(RG.pot[q]||0),pal=(a,b,h,w)=>{k.M(Y(.07,.09,h,8),0xe6eaec,a,h/2,b);k.M(F(.13,10,8),0xe0c060,a,h+.05,b);g.add(banM(w,a+.05,h-w*.42,b))};
  lastra(k,'G',-8,-5,8,5,0xe0d4bc,.12);pal(-6.4,-3.4,8.4,2.7);k.L(Q(4.4,.12,1.2),0xc89a62,0,.95,1.4);k.O(Q(4.42,.8,.04),0xf6f3ea,0,.55,2.02);for(let i=0;i<3;i++)k.V(Q(.7,.03,.9),[0xffffff,0xf2e6b0,0xffffff][i],-1.4+i*1.1,1.03,1.4,0,.1*i);
- if(L('gaz')){for(const a of[-3,3])for(const b of[-2.4,2.8])k.M(Y(.07,.07,3,8),0xd9dfe2,a,1.5,b);k.V(tettoG(7,6.2,1.7,1),COLN(),0,3,.2);if(L('gaz')>1)for(let i=0;i<9;i++)k.E(F(.1,8,6),0xffd88a,-3.2+i*.8,2.86,3.2)}
+ if(L('gaz'))camper(k,L('gaz'));if(0){for(const a of[-3,3])for(const b of[-2.4,2.8])k.M(Y(.07,.07,3,8),0xd9dfe2,a,1.5,b);k.V(tettoG(7,6.2,1.7,1),COLN(),0,3,.2);if(L('gaz')>1)for(let i=0;i<9;i++)k.E(F(.1,8,6),0xffd88a,-3.2+i*.8,2.86,3.2)}
  if(L('torte')){k.L(Q(3,.12,1.1),0xc89a62,5.6,.95,-1);for(let i=0;i<2+L('torte');i++){k.O(Y(.36,.36,.32,18),0xe8c48a,4.5+i*.75,1.17,-1);k.V(Y(.37,.37,.09,18),[0xf4a8b8,0xfff4f0,0x6a3a20,0xf5d24a,0xb0e0a0][i],4.5+i*.75,1.37,-1);k.V(F(.08,8,6),0xd3222e,4.5+i*.75,1.46,-1)}}
  if(L('mega'))for(let i=0;i<L('mega')+1;i++){k.O(B(.9,1.3,.7,.06),0x1d2226,-5+i*.05,.75+i*1.3,2.4);k.M(Y(.3,.3,.05,16),0x59646d,-5+i*.05,.95+i*1.3,2.77,PG)}
  if(L('therm')){k.M(Y(.28,.28,1,16),COLN(),1.6,1.55,1.4);for(let i=0;i<4;i++)k.V(Y(.1,.08,.16,10),0xf6f3ea,.8+i*.22,1.1,1.8)}

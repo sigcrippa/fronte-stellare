@@ -4,7 +4,7 @@
 const GRU={fam:{n:'Famiglie',c:0xe8894a,q:8},pen:{n:'Pensionati',c:0x8f7fd0,q:7},amb:{n:'Ambientalisti',c:0x4fae62,q:6},com:{n:'Commercianti',c:0xd9a62e,q:5},rag:{n:'Ragazzi',c:0x3fa3d8,q:5},agr:{n:'Agricoltori',c:0xa9744a,q:4}};
 /* ---------- i posti sulla mappa ---------- */
 const SITI={
- sbo:{n:'San Bovio',c:'Peschiera Borromeo',x:9.315,y:45.452,am:'lago',ope:{parco:[8,66],scuola:[-180,12],campo:[-92,118],park:[100,52],merc:[25,43],piazza:[-107,24],orti:[128,-52],festa:[-27,50],wifi:[-64,50],bus:[-50,23]},sale:2,soldi:3500,ter:900,ren:42,ap:0,op:{fam:44,pen:38,amb:33,com:55,rag:58,agr:46},d:'Il paese vero: la grande area dismessa di via Trieste, di fronte al grill. Idroscalo a ovest, laghetti a est.',acqua:3,rete:3,seme:11,muro:[0xc98a62,0xe4c79c,0xd8a878,0xefe2cc]},
+ sbo:{n:'San Bovio',c:'Peschiera Borromeo',x:9.315,y:45.452,am:'lago',ope:{parco:[8,66],scuola:[-180,12],campo:[-92,118],park:[100,52],merc:[25,43],piazza:[-107,24],orti:[128,-52],festa:[-27,50],pisc:[-27,52],wifi:[-64,50],bus:[-50,23]},sale:2,soldi:3500,ter:900,ren:42,ap:0,op:{fam:44,pen:38,amb:33,com:55,rag:58,agr:46},d:'Il paese vero: la grande area dismessa di via Trieste, di fronte al grill. Idroscalo a ovest, laghetti a est.',acqua:3,rete:3,seme:11,muro:[0xc98a62,0xe4c79c,0xd8a878,0xefe2cc]},
  rho:{n:'Rho',c:'Area ex industriale',x:9.04,y:45.53,am:'fabbriche',sale:2,soldi:3050,ter:650,ren:46,ap:0,op:{fam:46,pen:44,amb:40,com:60,rag:56,agr:50},d:'Capannoni dismessi e corrente in abbondanza. Il posto più facile per cominciare.',acqua:2,rete:3,seme:23,muro:[0xd9b48a,0xc9c4ba,0xb98a6a,0xe6dccb]},
  lac:{n:'Lacchiarella',c:'Pianura a sud di Milano',x:9.14,y:45.32,am:'risaie',sale:2,soldi:3500,ter:800,ren:44,ap:0,op:{fam:48,pen:44,amb:34,com:52,rag:54,agr:26},d:'Risaie e aironi. Gli agricoltori non vogliono perdere i campi.',acqua:3,rete:2,seme:31,muro:[0xd99a72,0xe8c98e,0xc9835e,0xf0e0c0]},
  brg:{n:'Dalmine',c:'Provincia di Bergamo',x:9.61,y:45.65,am:'fiume',sale:3,soldi:4250,ter:950,ren:66,ap:0,op:{fam:44,pen:42,amb:38,com:58,rag:52,agr:44},d:'Terra di acciaio e di gente pratica. Tre sale server in un colpo solo.',acqua:2,rete:3,seme:47,muro:[0xc9a27c,0xd8cdbb,0xb87858,0xe9d8b8]},
@@ -41,6 +41,7 @@ const OPE={
  merc:{n:'Mercato contadino',p:130,t:10,x:86,z:53,d:'Formaggi e verdure a chilometro zero',e:{agr:12,amb:3,com:-7}},
  wifi:{n:'Fibra gratis per tutti',p:190,t:8,x:93.5,z:20,d:'Internet velocissimo in ogni casa',e:{rag:10,com:7,pen:-5}},
  bus:{n:'Linea dell’autobus',p:170,t:8,x:45,z:38.5,d:'Una corsa ogni dieci minuti, fino a Milano',e:{rag:8,pen:7,com:4,amb:4}},
+ pisc:{n:'Piscina',p:300,t:14,x:119,z:-35.5,d:'Scivoli e ombrelloni',e:{rag:9,fam:8}},
  festa:{n:'Festa di paese',p:80,t:4,x:77,z:20,d:'Musica e salamelle. Si può rifare',rip:75,e:{fam:3,rag:4,com:4,pen:-3,amb:-1}}};
 /* ---------- promesse: si mantengono costruendo, o si pagano care ---------- */
 const PRO={
