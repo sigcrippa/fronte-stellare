@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Reggerà?</title>
+<meta name="claude:search" content="Gioco 3D in italiano per telefono in orizzontale: costruisci una casa pezzo per pezzo con legno, mattoni, cemento e acciaio, poi un terremoto o uno tsunami la mette alla prova. Sfida in due sullo stesso telefono, otto sfide da soli e prova libera. Genere: costruzione, fisica, sfida.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0f3a4d">
+<meta name="apple-mobile-web-app-title" content="Reggerà?"><link rel="apple-touch-icon" href="icon-180.png?v=1"><link rel="icon" href="icon-512.png?v=1"><link rel="manifest" href="manifest.json">
+<style>
+@font-face{font-family:Nunito;font-weight:600;font-display:swap;src:url(nunito-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(nunito-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:Titan;font-display:swap;src:url(titan-one-latin-400-normal.woff2) format("woff2")}
+:root{--ink:#10303d;--so:#4f6b76;--bi:#fff;--co:#ef4b2f;--gi:#ffc933;--ve:#1f8a5b;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:#0f3a4d}
+body{color:var(--ink);color-scheme:light;font:600 15px/1.35 Nunito,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+button,input{font:inherit;color:inherit}button{border:0;padding:0;background:none;cursor:pointer;touch-action:manipulation}button:focus-visible,input:focus-visible{outline:3px solid #2f9fd0;outline-offset:2px}
+h1,h2{font-family:Titan,Nunito,sans-serif;font-weight:400;line-height:1;margin:0;text-wrap:balance}h2{font-size:25px}p{margin:0}b{font-weight:800}
+#sta{position:fixed;left:0;top:0;width:100%;height:100%;transform-origin:0 0;overflow:hidden}
+#sta.gir{--sl:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-left,0px)}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;width:22px;height:22px;flex:none}
+.b{min-height:46px;border-radius:14px;padding:0 18px;background:var(--bi);font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 0 #0b2a3633,0 6px 16px #0b2a3633}.b:active{transform:translateY(2px);box-shadow:0 2px 0 #0b2a3633}.b.r{background:var(--co);color:#fff}.b.g{background:var(--gi)}.b:disabled{opacity:.5}
+.q{width:46px;height:46px;border-radius:14px;background:var(--bi);display:grid;place-items:center;flex:none;box-shadow:0 3px 10px #0b2a3633}.q.on{background:var(--ink);color:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="sta"><canvas id="c" aria-label="Il gioco"></canvas>
+<style>
+#menu{position:absolute;inset:0;padding:calc(18px + var(--st)) calc(26px + var(--sr)) calc(18px + var(--sb)) calc(26px + var(--sl));display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;pointer-events:none}#menu>*{pointer-events:auto}
+#menu h1{font-size:clamp(48px,17vh,76px);color:#fff;text-shadow:0 4px 0 #0f3a4d,0 8px 26px #0f3a4d88}#menu p{color:#fff;font-weight:800;font-size:17px;margin-top:8px;text-shadow:0 2px 8px #0f3a4d}
+#menu nav{display:flex;gap:10px;flex-wrap:wrap}
+</style>
+<section id="menu"><div><h1>Reggerà?</h1><p>Costruisci la casa. L'altro sceglie il disastro.</p></div>
+<nav><button class="b r" id="mDue">Sfida in due</button><button class="b g" id="mRip" hidden>Riprendi la sfida</button><button class="b" id="mSolo">Da solo</button><button class="b" id="mLib">Prova libera</button><button class="q" id="mAud" aria-label="Suoni"></button></nav></section>
+<style>
+#su{position:absolute;left:calc(12px + var(--sl));right:calc(12px + var(--sr));top:calc(10px + var(--st));display:flex;gap:8px;align-items:center;pointer-events:none}#su>*{pointer-events:auto}
+.pi{min-height:46px;border-radius:14px;background:var(--bi);padding:0 14px;display:flex;align-items:center;gap:14px;font-weight:800;font-variant-numeric:tabular-nums;box-shadow:0 3px 10px #0b2a3633;white-space:nowrap}.pi span{display:flex;gap:6px;align-items:center}.pi .no{color:var(--co)}.pi .si{color:var(--ve)}#su i{flex:1;pointer-events:none}
+#giu{position:absolute;left:calc(12px + var(--sl));right:calc(12px + var(--sr));bottom:calc(10px + var(--sb));display:flex;gap:8px;align-items:stretch;justify-content:center;pointer-events:none}#giu>*{pointer-events:auto}
+.mt{width:96px;height:54px;border-radius:14px;overflow:hidden;position:relative;background-size:150px;color:#fff;font-weight:800;text-align:left;padding:5px 10px;line-height:1.15;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:0 3px 10px #0b2a3655;text-shadow:0 1px 3px #000c,0 0 8px #0009}.mt::before{content:"";position:absolute;inset:0;background:linear-gradient(#0000,#0008)}.mt>*{position:relative}.mt small{font-size:13px}.mt.on{outline:4px solid var(--gi);outline-offset:0}
+.ve{height:54px;border-radius:14px;background:#fff;padding:0 12px;display:flex;align-items:center;gap:8px;font-weight:800;box-shadow:0 3px 10px #0b2a3633}.ve svg{width:28px;height:28px}#giu .q{height:54px}
+#msg{position:absolute;left:50%;top:calc(66px + var(--st));transform:translateX(-50%);background:#10303de8;color:#fff;border-radius:12px;padding:8px 15px;font-weight:800;text-align:center;max-width:70%;opacity:0;transition:opacity .25s;pointer-events:none}#msg.on{opacity:1}
+@media(max-width:700px),(max-height:330px){.mt{width:82px;padding:4px 8px}.ve span{display:none}}
+</style>
+<section id="cos" hidden><div id="su"><button class="q" id="cX" aria-label="Torna al menu"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="pi"><span id="cN"></span><span id="cS"></span><span id="cR"></span></div><i></i><button class="b r" id="cOk">Pronta</button></div>
+<div id="giu"><span id="cM" style="display:flex;gap:8px"></span><button class="ve" id="cV"></button><button class="q" id="cG" aria-label="Gomma"><svg viewBox="0 0 24 24"><path d="M4 15L14 5l6 6-9 9H8zM9 10l6 6"/></svg></button><button class="q" id="cU" aria-label="Annulla"><svg viewBox="0 0 24 24"><path d="M8 5L3 10l5 5M3 10h11a6 6 0 010 12h-3" transform="translate(0 -2)"/></svg></button></div></section>
+<div id="msg" role="status"></div>
+<style>
+.pan{position:absolute;background:#fff;border-radius:20px;padding:18px 20px;box-shadow:0 12px 40px #0b2a3666}
+.cen{left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,92%);max-height:94%;overflow:auto;scrollbar-width:none;touch-action:pan-y}.cen>*+*{margin-top:12px}.ri{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ri .b{flex:1 1 130px}
+label{flex:1 1 150px;font-weight:800}input[type=text]{display:block;width:100%;height:46px;border:2px solid #c6d4da;border-radius:12px;padding:0 12px;font-size:17px;margin-top:4px;user-select:text;-webkit-user-select:text;background:#fff}
+.liv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.liv button{border-radius:14px;min-height:74px;background:#e3eff3;padding:8px 10px;text-align:left;font-weight:800;line-height:1.15;display:flex;flex-direction:column;justify-content:space-between}.liv button:disabled{opacity:.45}.liv em{font-style:normal;color:#b9c8ce;font-size:19px;letter-spacing:1px}.liv em b{color:#e8a100}
+#att{left:calc(12px + var(--sl));right:calc(12px + var(--sr));bottom:calc(10px + var(--sb));position:absolute;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.ca{border-radius:16px;background:#fff;padding:10px 12px;text-align:left;display:grid;grid-template-columns:auto 1fr;gap:2px 9px;align-items:center;box-shadow:0 4px 14px #0b2a3655}.ca svg{width:34px;height:34px;grid-row:span 2}.ca b{font-size:16px;line-height:1.1}.ca small{font-size:13px;line-height:1.2;color:var(--so)}.ca:active{background:var(--gi)}.ca.t svg{color:var(--co)}.ca.o svg{color:#14799c}
+#attT{position:absolute;left:50%;top:calc(12px + var(--st));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:14px;font-weight:800;text-align:center;max-width:86%}
+#forz{position:absolute;left:50%;top:calc(66px + var(--st));transform:translateX(-50%);display:flex;gap:12px;align-items:center;background:#fff;border-radius:14px;padding:4px 16px;min-height:46px;font-weight:800}#forz input{width:170px;height:44px;accent-color:var(--co)}
+</style>
+<section id="atk" hidden><div id="attT"></div><div id="forz" hidden><label for="fz" style="flex:none">Forza <span id="fzV">3</span></label><input type="range" id="fz" min="1" max="10" value="3"></div><div id="att"></div></section>
+<style>
+#sim{position:absolute;inset:0;pointer-events:none}#sim .pi{position:absolute;left:calc(12px + var(--sl));top:calc(10px + var(--st))}#sim button{pointer-events:auto;position:absolute;right:calc(12px + var(--sr));top:calc(10px + var(--st))}#rall{position:absolute;left:50%;bottom:calc(14px + var(--sb));transform:translateX(-50%);color:#fff;font:400 22px Titan,Nunito,sans-serif;text-shadow:0 2px 8px #000a}
+#sim::before,#sim::after{content:"";position:absolute;left:0;right:0;height:0;background:#0b1e27;transition:height .3s}#sim.sl::before{top:0;height:8%}#sim.sl::after{bottom:0;height:8%}
+#rall{z-index:1}#es{padding:14px 18px!important;right:calc(12px + var(--sr));top:calc(10px + var(--st));bottom:calc(10px + var(--sb));width:min(330px,48%);display:flex;flex-direction:column;gap:9px;overflow:auto;scrollbar-width:none;touch-action:pan-y}#es .pt{display:flex;align-items:baseline;gap:10px}#es .pt b{font:400 46px/0.9 Titan,Nunito,sans-serif;color:var(--co)}#es .pt b.ok{color:var(--ve)}#es ul{list-style:none;margin:0;padding:0;display:grid;gap:1px}#es li{display:flex;justify-content:space-between;gap:8px}#es li span{color:var(--so)}#es h2{font-size:21px}#es .fo{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px}#es .fo .b{flex:1 1 40%;padding:0 10px;font-size:15px;line-height:1.1}#es .st{font-size:25px;color:#c8d5da;line-height:1;letter-spacing:3px}#es .st b{color:#f0a800}
+#pas{position:absolute;inset:0;background:#0f4a5e;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px}#pas h2{font-size:34px}#pas p{font-size:17px;max-width:30em}#pas .b{color:var(--ink);min-width:200px}
+</style>
+<section id="sim" hidden><div class="pi" id="siN"></div><button class="b" id="siS">Salta</button><div id="rall" hidden>Rallentatore</div></section>
+<section id="es" class="pan" hidden></section>
+<section id="pan" class="pan cen" hidden></section>
+<section id="pas" hidden></section>
+</div>
+<script src="three.min.js"></script><script src="fisica.js?v=1"></script><script src="mondo.js?v=1"></script><script src="casa.js?v=1"></script><script src="gioco.js?v=1"></script>
+<script>/* aggiornamento automatico: a ogni pubblicazione aumentare VER qui, "v" in versione.json e i ?v= degli script */
+const VER=1,aggiorna=()=>fetch('versione.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v>VER&&!location.search.includes('v='+j.v)&&fase=='menu')location.replace('./?v='+j.v)}).catch(()=>{});aggiorna();addEventListener('visibilitychange',()=>{if(!document.hidden)aggiorna()})</script>
+</body></html>

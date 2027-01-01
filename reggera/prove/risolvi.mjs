@@ -1,0 +1,13 @@
+/* le sfide sono possibili? cerca case buone dentro i soldi: node prove/risolvi.mjs */
+import fs from'fs';(0,eval)(fs.readFileSync(new URL('../fisica.js',import.meta.url),'utf8'));
+const{Sim,costo,NX,NY}=FIS;const key=p=>{let[a,b,c,d]=p;if(a>c||(a==c&&b>d))[a,b,c,d]=[c,d,a,b];return[a,b,c,d].join()};
+const src=fs.readFileSync(new URL('../casa.js',import.meta.url),'utf8');const stanze=(0,eval)('(()=>{const{NX,NY}=FIS;const key='+key+';return '+src.match(/function stanze[^\n]*/)[0]+'})()');
+const g=fs.readFileSync(new URL('../gioco.js',import.meta.url),'utf8');const SFI=(0,eval)(g.match(/const SFI=(\[.*\]);/)[1]),GIRI=(0,eval)(g.match(/const GIRI=(\[.*\]);/)[1]);
+const casa=(m,mp,kt,c,p,di,mt,tet)=>{const r=[],o=(6-c)>>1;for(let j=0;j<p;j++){const q=j?m:mp;for(let i=0;i<=c;i++)r.push([o+i,j,o+i,j+1,q,j?'m':kt]);for(let i=0;i<c;i++)r.push([o+i,j+1,o+i+1,j+1,j?mt:mp,'s']);for(let i=0;i<di&&i<c;i++){const a=i%2?c-1-(i>>1):i>>1;r.push(i%2?[o+a+1,j,o+a,j+1,q,'d']:[o+a,j,o+a+1,j+1,q,'d'])}}return r};
+const gente=h=>{const st=stanze(h).sort((a,b)=>b.j-a.j);return[0,1,2,3,4].map(k=>{const s=st[k%Math.min(st.length,5)];return{id:k,i:s.i,j:s.j,dx:k>=st.length?.5:0}})};
+const prova=(h,c)=>{const s=new Sim(h,gente(h),c);while(!s.fine)s.avanza(1/30);return s.esito().tot};
+const tutte=(b,s)=>{const r=[];for(const m of['le','ma','ce','ac'])for(const mp of['le','ma','ce','ac'])for(const kt of['m','p'])for(let c=1;c<5;c++)for(let p=2;p<5;p++)for(const di of[0,1,2]){const h=casa(m,mp,kt,c,p,di,'le');if(h.reduce((a,x)=>a+costo(x),0)<=b&&stanze(h).length>=s)r.push([`${mp}${kt} ${m} ${c}x${p} d${di}`,h])}return r};
+const cam=(r,n)=>{const o=[];for(let i=0;i<n&&r.length;i++)o.push(r.splice(Math.floor(r.length*((i*.618)%1)),1)[0]);return o};
+for(const[i,s]of SFI.entries()){const t=cam(tutte(s.b,s.s),45).map(([n,h])=>[prova(h,{k:s.c[0],v:s.c[1],f:s.c[2]}),n]).sort((a,b)=>b[0]-a[0]);const B=prova(casa('le','le','m',2,2,0,'le'),{k:s.c[0],v:s.c[1],f:s.c[2]});console.log(i+1,s.t.padEnd(17),'base',B,'| migliori',t.slice(0,3).map(x=>x.join(' ')).join(', '),'| mediana',t[t.length>>1]?.[0],'su',t.length)}
+for(const[i,q]of GIRI.entries()){const t=cam(tutte(q.b,q.s),40).map(([n,h])=>{const v=[['q','l'],['q','s'],['t','a'],['t','p']].map(([k,v])=>prova(h,{k,v,f:q.f}));return[Math.min(...v),v.join('/'),n]}).sort((a,b)=>b[0]-a[0]);console.log('giro',i+1,'peggiore caso:',t.slice(0,4).map(x=>x.join(' ')).join(' | '),'| mediana',t[t.length>>1]?.slice(0,2).join(' '))}
+console.log('base 2x2 giro1',[['q','l'],['q','s'],['t','a'],['t','p']].map(([k,v])=>prova(casa('le','le','m',2,2,0,'le'),{k,v,f:GIRI[0].f})).join('/'));
