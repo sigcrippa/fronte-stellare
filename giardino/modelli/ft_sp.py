@@ -54,3 +54,13 @@ for i,(k,f,s,A) in enumerate(CP):
     SP['c_'+k]=(f"OPER.length=0;"+P(4,38,.12,0,s=s,fe=f,A=_j.dumps(A)),'[4.6,2.55,42.4,4.03,2.36,38,14]')
 
 SP['umar']=("G.eff.umar=40;qq(14);uP=uO=null",'[-6.6,2.7,31.4,-.4,1.9,22.6,31]')
+
+SP.update({
+'gall':("for(const q in G.eff)delete G.eff[q];G.eff.gall=33;GAL.length=0;qq(3.4)",'[-5.5,1.5,20.5,4,.9,19.5,36]'),
+'gomm':("gomQ=1;G.eff.gomm=25;qq(6)",'[-4.5,3,22.6,-1.5,1.5,13,40]'),
+'neve':("gomQ=0;nevQ=1;G.eff.neve=25;qq(7)",'[-1.5,2.4,21,-7,1.6,15,44]'),
+'caff':("nevQ=0;NEV.visible=false;G.eff.caff=30;qq(6)",'[-10.5,3.2,25.5,-7,1.9,16.4,36]'),
+'film':("ora=21.3;notte=1;CIN.q=1;G.eff.film=18;T+=3-T%16;qq(1.5)",'[-11,3.3,39,-16,4.6,23,42]'),
+'lant':("CIN.q=0;ora=21.3;notte=1;G.eff.lant=12;qq(2)",'[3,2.6,38,0,6,24,46]'),
+'nani':("LANT.count=0;lanterne.c=0;ora=12;notte=0;nanQ=1;G.eff.nani=50;qq(3)",'[-3.5,1.7,23.6,-1.5,1.15,15,38]'),
+'ninn':("nanQ=0;nevQ=0;ora=21.3;notte=1;G.eff.ninn=40;qq(.5);ROX.x=60;LX=[[-3.6,2.6,21.6,9,0xffc880,2.2,1]]",'[-3.9,3.5,23.4,-5.3,1.35,20.5,44]')})

@@ -118,8 +118,8 @@ function sera(){const p=G.pro.some(p=>p.k=='notte'&&!p.st);scheda(`<h2>Cala la s
 function mattina(){G.sr=0;G.nC=0;if(G.nt){G.nt=0;avviso('È mattina','Il paese non ha chiuso occhio')}else{cambia({pen:3,fam:3,amb:1});avviso('Buongiorno','Il paese ha dormito bene')}aggH()}
 $('nte').onclick=()=>{fx('tocco');if(opp())return avviso(notte>.5?'È notte':'È giorno','Di notte le azioni danno meno nell’occhio');if(notte>.5)turno(!G.nt);else avviso('Turno di notte','Ogni sera decidi se lavorare o dormire')};
 /* ---------- il giro ---------- */
-let nF=0,oT=0,muT=0;
-function gioco(dt0){const dt=pausa?0:dt0;G.t+=dt;if(!G.acceso||notte<.9||1)ora=(ora+dt*(INC||FUR?.13:notte>.75&&!G.nt?.42:.155))%24;if(fest>0)ora=Math.max(ora,20.9);luce(ora);
+const NOT1=['film','lant','ninn'];let nF=0,oT=0,muT=0;
+function gioco(dt0){const dt=pausa?0:dt0;G.t+=dt;if(!G.acceso||notte<.9||1)ora=(ora+dt*(INC||FUR?.13:notte>.75&&!G.nt?(opp()?NOT1.some(on_)?.15:.3:.42):.155))%24;if(fest>0)ora=Math.max(ora,20.9);luce(ora);
  const att=G.ed.filter(b=>!b.ok),np=PICC.filter(q=>q&&!q.si&&!q.via&&q.pose==6).length;let v=G.stop?0:1;for(const k in G.sab)v*=1-SAB[k].fer;if(notte>.75&&!G.nt)v=0;if(np>=8&&!opp())v*=.65;const O_=opp();if(O_)v=G.att>0||notte>.75&&!G.nt?0:velO()*(G.svelti?.72:.6);
  for(const b of att){b.p=Math.min(1,b.p+dt*v/EDI[b.k].t);cresci(b,dt);if(b.p>=1)finito_(b)}
  if(O_)comitato(dt,G.att>0?0:velO(),att);else{G.sol+=dt*(G.acceso?6:1.6);if(G.att>0)G.att-=dt}
@@ -127,8 +127,8 @@ function gioco(dt0){const dt=pausa?0:dt0;G.t+=dt;if(!G.acceso||notte<.9||1)ora=(
  /* sabotaggi */const c=consenso();if(!O_&&!G.acceso&&G.perm>=1&&!pausa&&!SB&&!INC&&!foglio()){sabT-=dt*(notte>.7?1.5:1)*(c<40?1.4:c<55?1:c<70?.6:.18)*(G.dif.gua?.7:1);if(sabT<0){const l=Object.keys(SAB).filter(k=>!G.sab[k]&&(k!='gru'||GRU_.visible)&&!vista(SAB[k].x,1,SAB[k].z));if(l.length&&lancia(l[ra()*l.length|0]))sabT=24+ra()*24;else sabT=5}}
  if(!O_&&!G.acceso&&!pausa&&!posa&&!foglio()){if(!G.sr&&ora>20.3&&ora<22&&att.length){G.sr=1;sera()}else if(G.sr&&ora>6.6&&ora<12)mattina()}
  if(ora>7&&ora<12)G.inN=0;if(!pausa&&!INC&&!G.acceso&&!foglio()&&!posa&&!miniOn()&&(ora>21.2||ora<3)&&!G.inN&&!SB){if(O_){if(G.bl){G.bl=0;G.inN=1;incursione(4)}}else if(G.ed.length){G.inN=1;const n=quanti();if(!n||!incursione(n))avviso('Notte tranquilla','Il paese è con te: nessuno ha voglia di uscire')}}
- riparati(dt);riparaB(dt);sabota.ok=1;muoviGru(dt,att.filter(b=>b.p>.36).sort((a,b)=>b.p-a.p)[0],G.sab.gru||G.sab.cavo&&1||O_&&(G.eff.droni>0||G.eff.corr>0||G.eff.grup>0||G.eff.pall>0));
- iniG();const ferma=v<.05;macchine(dt,att,ferma||notte>.75&&!G.nt);if(opp()&&notte>.85)for(const c of CAM){c.g.visible=false;c.fine=1}camion(dt,att,notte>.75&&!G.nt?.2:1,G.sab.gomma||ferma||bloccata()||opp()&&notte>.4);traffico(dt0);acque(dt0);vicende(dt0);erba();passanti(dt||.0001);if(!G.acceso)picchetto(dt||.0001);if(!G.acceso)operai(dt||.0001,att,ferma);guardia(dt||.0001);if(!G.acceso)sabota(dt);scenaO(dt);scenaA(dt);scenaS(dt||.0001);avanzaL(G,opp()&&notte>.75?0:dt);scenaL(dt||.0001);notturni(dt);finG();
+ riparati(dt);riparaB(dt);sabota.ok=1;muoviGru(dt,att.filter(b=>b.p>.36).sort((a,b)=>b.p-a.p)[0],G.sab.gru||G.sab.cavo&&1||O_&&(G.eff.droni>0||G.eff.corr>0||G.eff.grup>0||G.rott&&G.rott.gru>0||G.eff.pall>0));
+ iniG();mezzi(dt0);const ferma=v<.05;macchine(dt,att,ferma||opp()&&G.rott&&(G.rott.esc>0||G.rott.rus>0)||notte>.75&&!G.nt);if(opp()&&notte>.85)for(const c of CAM){c.g.visible=false;c.fine=1}camion(dt,att,notte>.75&&!G.nt?.2:1,G.sab.gomma||ferma||bloccata()||opp()&&notte>.4);traffico(dt0);acque(dt0);vicende(dt0);erba();passanti(dt||.0001);if(!G.acceso)picchetto(dt||.0001);if(!G.acceso)operai(dt||.0001,att,ferma);guardia(dt||.0001);if(!G.acceso)sabota(dt);scenaO(dt);scenaA(dt);scenaS(dt||.0001);avanzaL(G,opp()&&notte>.75?0:dt);scenaL(dt||.0001);notturni(dt);finG();
  for(const k in OPG){const o=OPG[k];if(o.av<1){o.av=Math.min(1,o.av+dt0*.7);const e=1-(1-o.av)**3;o.scale.set(1,Math.max(.02,e*(1+Math.sin(e*PI)*.18)),1)}if(o.palla){o.palla.position.set(Math.sin(T*.7)*9,.3+Math.abs(Math.sin(T*2.1))*.9,Math.sin(T*.43+1)*5)}if(k=='festa'&&T-G.ope.festa>OPE.festa.rip){SITO.remove(o);butta(o);delete OPG[k]}if(o.zam&&ra()<dt0*30&&scin.length<150)scin.push({x:o.position.x,y:3.8,z:o.position.z,vx:(ra()-.5)*2.4,vy:3+ra()*1.6,vz:(ra()-.5)*2.4,t:.9,c:FC[4],g:9,k:.8})}
  if(LUL[0]&&posa)for(const q of LUL)q.m.material.opacity=.42+.18*Math.sin(T*5);
  particelle(dt0);camera(dt0);
@@ -145,4 +145,4 @@ function scatta(){const k=codaF.shift();let g=new T3.Group(),r=0,cy=2.5;if(k.sta
 /* ---------- avvio ---------- */
 Promise.all([caricaModelli(),caricaCapra().catch(e=>console.warn(e))]).then(()=>{montaPersone();for(const m of CARTE)S.remove(m);qualitaG();return Promise.all([costruisciMappa(),caricaSB().catch(e=>{SBV=null;console.warn(e)})])}).then(()=>{luce(12,1);modo='mappa';document.body.classList.add('mappa');$('tit').classList.remove('giu');storia();requestAnimationFrame(t=>{ult=t;giro(t);setTimeout(()=>{$('velo').style.opacity=0;setTimeout(()=>$('velo').hidden=true,600)},400)})}).catch(e=>{console.error(e);$('velo').querySelector('p').textContent='Non riesco a caricare il gioco. Controlla la connessione e riprova.'});
 
-for(const k of[...Object.keys(AZI),...Object.keys(SPE),...Object.keys(POT)])foto['z_'+k]=`azioni/${k}.jpg?v=14`;
+for(const k of[...Object.keys(AZI),...Object.keys(SPE),...Object.keys(POT)])foto['z_'+k]=`azioni/${k}.jpg?v=15`;
